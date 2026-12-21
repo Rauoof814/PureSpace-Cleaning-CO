@@ -178,3 +178,24 @@ describe('global cap fairness', () => {
         expect(res.status).toBe(200);
     });
 });
+
+describe('database fallback when notifications are capped', () => {
+    afterEach(() => vi.doUnmock('@/server/supabase'));
+
+    it('stores over-cap leads flagged as not notified, and caps stores too', async () => {
+        vi.resetModules();
+        const inserted: { payload: { notified: boolean } }[] = [];
+        vi.doMock('@/server/supabase', () => ({
+            supabaseAdmin: { from: () => ({ insert: async (row: { payload: { notified: boolean } }) => (inserted.push(row), { error: null }) }) },
+        }));
+        const { POST } = await import('../app/api/lead/route');
+        const statuses: number[] = [];
+        for (let i = 0; i < 301; i++) {
+            const res = await POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(valid()), headers: { 'cf-connecting-ip': `192.0.2.${i % 250}-${i}` } }));
+            statuses.push(res.status);
+        }
+        expect(inserted.filter((r) => r.payload.notified).length).toBe(30);
+        expect(inserted.filter((r) => !r.payload.notified).length).toBe(270);
+        expect(statuses.at(-1)).toBe(429);
+    });
+});

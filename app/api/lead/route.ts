@@ -24,7 +24,9 @@ const MAX_PER_WINDOW = 5;
 // The client IP header can be spoofed by anyone who bypasses Cloudflare and calls the Vercel origin directly,
 // so a global cap bounds owner notifications no matter how the per-IP key is faked.
 const MAX_GLOBAL_PER_WINDOW = 30;
+const MAX_STORE_PER_WINDOW = 300; // separate ceiling so the database can't be flooded either
 let globalHits: number[] = [];
+let storeHits: number[] = [];
 
 function ipLimited(ip: string, now: number) {
     if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] >= WINDOW_MS) hits.delete(k);
@@ -35,12 +37,12 @@ function ipLimited(ip: string, now: number) {
     return recent.length > MAX_PER_WINDOW;
 }
 
-/** Takes one notification slot; false once the global budget is spent. Only charged for leads about to be sent. */
-function takeNotifySlot(now: number) {
-    globalHits = globalHits.filter((t) => now - t < WINDOW_MS);
-    if (globalHits.length >= MAX_GLOBAL_PER_WINDOW) return false;
-    globalHits.push(now);
-    return true;
+/** Takes one slot from a windowed budget; false once it is spent. Only charged for work about to happen. */
+function takeSlot(list: number[], max: number, now: number): [boolean, number[]] {
+    const recent = list.filter((t) => now - t < WINDOW_MS);
+    if (recent.length >= max) return [false, recent];
+    recent.push(now);
+    return [true, recent];
 }
 
 async function relay(lead: Lead): Promise<boolean> {
@@ -77,9 +79,10 @@ async function relay(lead: Lead): Promise<boolean> {
     }
 }
 
-async function store(lead: Lead): Promise<boolean> {
+async function store(lead: Lead, notified: boolean): Promise<boolean> {
     if (!supabaseAdmin) return false;
-    const { error } = await supabaseAdmin.from('leads').insert({ source: 'web', status: 'new', payload: lead });
+    // `notified: false` marks leads saved while notifications were capped, so the owner can find them.
+    const { error } = await supabaseAdmin.from('leads').insert({ source: 'web', status: 'new', payload: { ...lead, notified } });
     return !error;
 }
 
@@ -108,8 +111,15 @@ export async function POST(req: NextRequest) {
     if (ipLimited(ip, now)) return tooMany;
 
     // Over the global notification cap, the lead is still stored if a database is configured.
-    const notify = takeNotifySlot(now);
-    const [relayed, stored] = await Promise.all([notify ? relay(lead) : Promise.resolve(false), store(lead).catch(() => false)]);
+    let notify: boolean, canStore: boolean;
+    [notify, globalHits] = takeSlot(globalHits, MAX_GLOBAL_PER_WINDOW, now);
+    [canStore, storeHits] = supabaseAdmin ? takeSlot(storeHits, MAX_STORE_PER_WINDOW, now) : [false, storeHits];
+    if (!notify && !canStore) return tooMany;
+    if (!notify) console.warn('[lead] notification cap reached; stored without notifying', lead.requestId);
+    const [relayed, stored] = await Promise.all([
+        notify ? relay(lead) : Promise.resolve(false),
+        canStore ? store(lead, notify).catch(() => false) : Promise.resolve(false),
+    ]);
     if (!notify && !stored) return tooMany;
     if (!relayed && !stored) {
         console.error('[lead] delivery failed', lead.requestId);
