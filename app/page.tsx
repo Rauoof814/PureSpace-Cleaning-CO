@@ -1,307 +1,265 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import type { Metadata } from 'next';
+import { SITE, AREA_LIST } from '@/lib/config';
+import { RECURRING, PROJECTS } from '@/content/services';
+import { ScopeBuilder } from '@/components/ScopeBuilder';
+import { FloorPlan } from '@/components/FloorPlan';
+import { CtaBand } from '@/components/CtaBand';
+import { Faq, type QA } from '@/components/Faq';
+import { JsonLd } from '@/components/JsonLd';
+import { HeroNight } from '@/components/home/HeroNight';
+import { SectorRail } from '@/components/home/SectorRail';
+import { SECTORS } from '@/content/sectors';
+import { ProcessScroll } from '@/components/home/ProcessScroll';
+import { Standards } from '@/components/home/Standards';
+import { CoverageMap } from '@/components/home/CoverageMap';
+import { SplitHeading } from '@/components/motion/SplitHeading';
+import { Reveal, Stagger, RevealItem } from '@/components/motion/Reveal';
 
-const PHONE_DISPLAY = '360-523-0312';
-const PHONE_TEL = 'tel:+13605230312';
-
-const fadeUp = {
-    hidden: { opacity: 0, y: 16 },
-    show: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.55, delay: 0.08 * i } }),
+export const metadata: Metadata = {
+    title: { absolute: 'Commercial Cleaning Seattle, Bellevue, Tacoma & Auburn | PureSpace' },
+    description:
+        'Recurring janitorial and one-time project cleaning for offices, commercial buildings and property common areas. We walk your facility and put tasks, frequency and price in writing.',
+    alternates: { canonical: '/' },
+    openGraph: { url: '/' },
 };
 
-export default function Home() {
-    const services = [
-        {
-            title: 'Commercial Janitorial',
-            desc: 'Daily and nightly cleaning programs built for offices, multi-tenant buildings, and corporate campuses.',
-            bullets: ['Day porter / night janitorial', 'Restroom + breakroom detail', 'Quality checklists & reporting'],
-            href: '/services/commercial-janitorial',
-        },
-        {
-            title: 'Medical Facility Cleaning',
-            desc: 'High-standard sanitation for clinics and medical spaces with consistent protocols.',
-            bullets: ['High-touch disinfection', 'Restroom compliance focus', 'After-hours workflows'],
-            href: '/services/medical-facility-cleaning',
-        },
-        {
-            title: 'Construction Cleanup',
-            desc: 'Post-construction cleaning that makes the space move-in ready and presentable for handoff.',
-            bullets: ['Dust + debris removal', 'Final detail clean', 'Glass + trim finishing'],
-            href: '/services/construction-cleanup',
-        },
-    ];
+const STEPS = [
+    {
+        title: 'Walkthrough',
+        text: `A ${SITE.booking.minutes}-minute visit at your facility. We note rooms, floor types, traffic, access and the hours we can work.`,
+    },
+    { title: 'Written scope and price', text: 'Every task, how often it happens and the price, in writing. Periodic tasks are listed with the month they happen.' },
+    { title: 'Start of service', text: 'Keys, alarm procedure and a named contact on each side are agreed before the first clean.' },
+    { title: 'Quality checks', text: 'We score the checklist with you, and the scope states how quickly anything missed is corrected.' },
+];
 
-    const process = [
-        { title: 'Walkthrough', desc: 'We visit your site, understand traffic patterns, and identify high-touch areas.' },
-        { title: 'Proposal', desc: 'You receive a clear scope, schedule, and pricing—no confusion, no fluff.' },
-        { title: 'Launch', desc: 'We deploy a trained team with checklists and quality inspections.' },
-        { title: 'Quality', desc: 'Ongoing audits and updates to keep your facility consistently sharp.' },
-    ];
+const FAQS: QA[] = [
+    {
+        q: 'How is the price set?',
+        a: 'After a walkthrough. We price from the rooms, floor types, traffic and frequency we see on site, and the proposal lists every task, how often it happens and the monthly or project price. There is no price before we have seen the space.',
+    },
+    {
+        q: 'Do you clean after hours?',
+        a: 'Yes. Recurring cleaning is scheduled around your hours, usually evenings or nights when staff and tenants are gone. After-hours work is by arrangement and is written into the scope.',
+    },
+    {
+        q: 'What happens at the walkthrough?',
+        a: `We spend about ${SITE.booking.minutes} minutes on site with you, noting each area, floor types, access, keys and alarm procedure, and the hours we can work. The walkthrough books a visit only; it does not book or confirm cleaning.`,
+    },
+    {
+        q: 'Which areas do you serve?',
+        a: `${AREA_LIST}, Washington. If your building is nearby but outside these cities, send your ZIP code and we will tell you plainly whether we can serve it reliably.`,
+    },
+    {
+        q: 'Do you clean medical and dental offices?',
+        a: 'Non-clinical areas only: waiting rooms, offices, restrooms, break rooms and corridors. Clinical spaces such as operatories and procedure rooms stay with your clinical staff or a specialist vendor.',
+    },
+    {
+        q: 'Can you provide a certificate of insurance or W-9?',
+        a: 'Ask in your bid request and we will tell you what we can provide before the walkthrough, so your property manager can check vendor requirements early.',
+    },
+];
 
+const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+function PathList({ title, text, items }: { title: string; text: string; items: { slug: string; name: string }[] }) {
     return (
-        <div className="min-h-screen">
-            {/* HERO */}
-            <section className="section relative overflow-hidden">
-                {/* subtle background accents */}
-                <div className="absolute inset-0 pointer-events-none">
-                    <div className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-luxury-accent/10 blur-3xl" />
-                    <div className="absolute -top-24 -right-48 h-[520px] w-[520px] rounded-full bg-luxury-gold/10 blur-3xl" />
-                    <div className="absolute bottom-0 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-emerald-500/5 blur-3xl" />
+        <Reveal className="rounded-2xl border border-line bg-white p-7 lg:p-10">
+            <h3 className="text-2xl sm:text-3xl" style={{ fontStretch: '115%' }}>
+                {title}
+            </h3>
+            <p className="mt-3 max-w-md leading-relaxed text-muted">{text}</p>
+            <ul className="mt-8 border-t border-line">
+                {items.map((s) => (
+                    <li key={s.slug} className="border-b border-line">
+                        <Link href={`/services/${s.slug}`} className="group relative flex items-center justify-between gap-4 overflow-hidden py-4 text-[17px] font-medium text-ink no-underline">
+                            <span aria-hidden className="absolute inset-0 -z-0 origin-bottom scale-y-0 bg-stone transition-transform duration-500 ease-expo group-hover:scale-y-100" />
+                            <span className="relative transition-transform duration-500 ease-expo group-hover:translate-x-3">{s.name}</span>
+                            <span aria-hidden className="relative mr-3 text-copper-500 transition-transform duration-500 ease-expo group-hover:translate-x-1">
+                                →
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </Reveal>
+    );
+}
+
+export default function Home() {
+    const ticker = [...SECTORS.map((s) => s.name), ...RECURRING.concat(PROJECTS).map((s) => s.name)];
+    return (
+        <>
+            <JsonLd data={faqLd} />
+            <HeroNight />
+
+            {/* Sector ticker */}
+            <div aria-hidden className="overflow-hidden border-y border-paper/10 bg-night py-5 text-paper">
+                <div className="marquee">
+                    {[...ticker, ...ticker].map((t, i) => (
+                        <span key={i} className="flex items-center whitespace-nowrap px-6 text-lg font-medium text-paper/70" style={{ fontStretch: '115%' }}>
+                            {t}
+                            <span className="ml-12 inline-block h-1.5 w-1.5 rotate-45 bg-copper-300" />
+                        </span>
+                    ))}
                 </div>
+            </div>
 
-                <div className="container relative">
-                    <div className="grid lg:grid-cols-12 gap-10 items-center">
-                        <div className="lg:col-span-7">
-                            <motion.div
-                                className="kicker w-fit"
-                                initial="hidden"
-                                animate="show"
-                                variants={fadeUp}
-                                custom={0}
-                            >
-                                Premium Commercial Cleaning
-                                <span className="badge">Seattle Area</span>
-                            </motion.div>
-
-                            <motion.h1
-                                className="mt-6 text-5xl md:text-6xl lg:text-7xl h-display text-premium"
-                                initial="hidden"
-                                animate="show"
-                                variants={fadeUp}
-                                custom={1}
-                            >
-                                A cleaner facility
-                                <br />
-                                that looks executive.
-                            </motion.h1>
-
-                            <motion.p
-                                className="mt-6 text-base md:text-lg p-lead max-w-2xl"
-                                initial="hidden"
-                                animate="show"
-                                variants={fadeUp}
-                                custom={2}
-                            >
-                                PureSpace delivers consistent, professional cleaning for offices and commercial environments.
-                                Clear scope. Reliable schedules. Quality you can feel when clients walk in.
-                            </motion.p>
-
-                            <motion.div
-                                className="mt-8 flex flex-col sm:flex-row gap-3"
-                                initial="hidden"
-                                animate="show"
-                                variants={fadeUp}
-                                custom={3}
-                            >
-                                <Link href="/booking" className="btn btn-primary">
-                                    Book a Walkthrough
-                                    <span aria-hidden>→</span>
-                                </Link>
-                                <a href={PHONE_TEL} className="btn btn-outline">
-                                    Call {PHONE_DISPLAY}
-                                </a>
-                                <Link href="/contact" className="btn btn-ghost">
-                                    Request a Proposal
-                                </Link>
-                            </motion.div>
-
-                            {/* Trust row */}
-                            <motion.div
-                                className="mt-10 panel p-6"
-                                initial="hidden"
-                                animate="show"
-                                variants={fadeUp}
-                                custom={4}
-                            >
-                                <div className="grid md:grid-cols-3 gap-6">
-                                    <div>
-                                        <div className="text-sm text-luxury-silver/70">Response</div>
-                                        <div className="mt-1 text-xl font-semibold text-luxury-silver">Fast scheduling</div>
-                                        <div className="mt-1 text-sm text-luxury-silver/60">Walkthroughs and quotes without delays.</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-sm text-luxury-silver/70">Quality</div>
-                                        <div className="mt-1 text-xl font-semibold text-luxury-silver">Checklists + inspections</div>
-                                        <div className="mt-1 text-sm text-luxury-silver/60">Clear standards so results stay consistent.</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-sm text-luxury-silver/70">Coverage</div>
-                                        <div className="mt-1 text-xl font-semibold text-luxury-silver">Office + commercial</div>
-                                        <div className="mt-1 text-sm text-luxury-silver/60">Programs built around your facility.</div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
-
-                        {/* Right premium panel */}
-                        <div className="lg:col-span-5">
-                            <motion.div
-                                className="panel p-8"
-                                initial={{ opacity: 0, y: 14 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.55 }}
-                            >
-                                <div className="flex items-start justify-between gap-4">
-                                    <div>
-                                        <div className="text-sm text-luxury-silver/70">Next available</div>
-                                        <div className="mt-1 text-2xl font-semibold text-luxury-silver">
-                                            This week
-                                        </div>
-                                        <div className="mt-2 text-sm text-luxury-silver/60">
-                                            Book a walkthrough and we’ll build a scope that fits your facility.
-                                        </div>
-                                    </div>
-                                    <div className="badge">B2B</div>
-                                </div>
-
-                                <div className="mt-6 hr" />
-
-                                <div className="mt-6 space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-sm text-luxury-silver/70">Office suites</span>
-                                        <span className="text-sm text-luxury-silver/90">Daily / Weekly</span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-sm text-luxury-silver/70">Buildings</span>
-                                        <span className="text-sm text-luxury-silver/90">Night janitorial</span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-sm text-luxury-silver/70">Medical spaces</span>
-                                        <span className="text-sm text-luxury-silver/90">Protocol-based</span>
-                                    </div>
-                                </div>
-
-                                <div className="mt-8 flex gap-3">
-                                    <Link href="/booking" className="btn btn-primary w-full">
-                                        Book Now
-                                        <span aria-hidden>→</span>
-                                    </Link>
-                                </div>
-
-                                <div className="mt-4 text-xs text-luxury-silver/55">
-                                    Tip: if you don’t have “500+ clients”, don’t claim it. Luxury buyers notice fast.
-                                </div>
-                            </motion.div>
-                        </div>
-                    </div>
-
-                    {/* “Client logos” placeholder row (premium look) */}
-                    <div className="mt-14">
-                        <div className="text-xs tracking-widest uppercase text-luxury-silver/55">
-                            Trusted by facilities that care about presentation
-                        </div>
-                        <div className="mt-4 grid-logos">
-                            {['Corporate Offices', 'Medical Clinics', 'Property Managers', 'Commercial Buildings'].map((x) => (
-                                <div key={x} className="card px-4 py-3 text-center text-sm text-luxury-silver/70">
-                                    {x}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* SERVICES */}
-            <section className="section">
-                <div className="container">
-                    <div className="max-w-2xl">
-                        <div className="kicker w-fit">Solutions</div>
-                        <h2 className="mt-5 text-3xl md:text-4xl h-title text-luxury-silver">
-                            Commercial services built for consistency.
-                        </h2>
-                        <p className="mt-4 p-lead">
-                            Clean design. Clean scope. Clean execution. Your facility should feel premium every day—not just after a deep clean.
-                        </p>
-                    </div>
-
-                    <div className="mt-10 grid md:grid-cols-3 gap-6">
-                        {services.map((s, i) => (
-                            <motion.div
-                                key={s.title}
-                                className="card p-7"
-                                initial="hidden"
-                                whileInView="show"
-                                viewport={{ once: true, margin: '-80px' }}
-                                variants={fadeUp}
-                                custom={i}
-                            >
-                                <div className="text-lg font-semibold text-luxury-silver">{s.title}</div>
-                                <p className="mt-3 text-sm text-luxury-silver/65 leading-relaxed">{s.desc}</p>
-
-                                <ul className="mt-5 space-y-2 text-sm text-luxury-silver/75">
-                                    {s.bullets.map((b) => (
-                                        <li key={b} className="flex gap-2">
-                                            <span className="text-luxury-accent">•</span>
-                                            <span>{b}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <div className="mt-6">
-                                    <Link href={s.href} className="btn btn-outline w-full">
-                                        View details
-                                        <span aria-hidden>→</span>
-                                    </Link>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-
-                    <div className="mt-12 hr" />
-                </div>
-            </section>
-
-            {/* PROCESS */}
-            <section className="section">
-                <div className="container">
-                    <div className="grid lg:grid-cols-12 gap-10 items-start">
-                        <div className="lg:col-span-5">
-                            <div className="kicker w-fit">How it works</div>
-                            <h2 className="mt-5 text-3xl md:text-4xl h-title text-luxury-silver">
-                                Simple process. Executive results.
-                            </h2>
-                            <p className="mt-4 p-lead">
-                                Luxury isn’t loud. It’s consistent. Here’s how we keep your space looking sharp.
-                            </p>
-                        </div>
-
-                        <div className="lg:col-span-7">
-                            <div className="grid md:grid-cols-2 gap-6">
-                                {process.map((p, i) => (
-                                    <motion.div
-                                        key={p.title}
-                                        className="card p-7"
-                                        initial="hidden"
-                                        whileInView="show"
-                                        viewport={{ once: true, margin: '-80px' }}
-                                        variants={fadeUp}
-                                        custom={i}
-                                    >
-                                        <div className="badge w-fit">0{i + 1}</div>
-                                        <div className="mt-3 text-lg font-semibold text-luxury-silver">{p.title}</div>
-                                        <div className="mt-2 text-sm text-luxury-silver/65 leading-relaxed">{p.desc}</div>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="mt-12 panel p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            {/* Two paths */}
+            <section aria-labelledby="paths" className="bg-stone">
+                <div className="container py-24 lg:py-36">
+                    <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
                         <div>
-                            <div className="text-lg font-semibold text-luxury-silver">Want a walkthrough this week?</div>
-                            <div className="mt-1 text-sm text-luxury-silver/65">
-                                Book now or call and we’ll schedule a site visit.
-                            </div>
+                            <p className="kicker">Two ways to work with us</p>
+                            <SplitHeading id="paths" text="A standing contract, or a single job done right." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
                         </div>
-                        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                            <Link href="/booking" className="btn btn-primary w-full sm:w-auto">Book Walkthrough</Link>
-                            <a href={PHONE_TEL} className="btn btn-outline w-full sm:w-auto">Call {PHONE_DISPLAY}</a>
-                        </div>
+                        <Reveal delay={0.15}>
+                            <p className="lede max-w-lg lg:justify-self-end">
+                                Most buildings need both: a recurring scope that keeps the space right every week, and project work when floors, glass or a new
+                                suite need more.
+                            </p>
+                        </Reveal>
+                    </div>
+                    <div className="mt-14 grid gap-6 lg:grid-cols-2">
+                        <PathList title="Recurring cleaning" text="A monthly agreement with a fixed task list and schedule. Priced per month after a walkthrough." items={RECURRING} />
+                        <PathList title="One-time project" text="A defined job with a finish date, such as a construction handoff or unit turn. Priced per project or phase." items={PROJECTS} />
                     </div>
                 </div>
             </section>
-        </div>
+
+            {/* Sectors */}
+            <section aria-label="Buildings we clean" className="surface-night grain">
+                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10 opacity-60" />
+                <SectorRail
+                    heading={
+                        <div className="max-w-2xl">
+                            <p className="kicker kicker-light">Buildings we clean</p>
+                            <h2 className="mt-5 text-4xl leading-[1.02] text-paper sm:text-5xl lg:text-6xl">Scoped to the building you manage.</h2>
+                        </div>
+                    }
+                />
+            </section>
+
+            {/* Process */}
+            <section aria-labelledby="process" className="bg-paper">
+                <ProcessScroll
+                    steps={STEPS}
+                    heading={
+                        <>
+                            <p className="kicker">How it works</p>
+                            <SplitHeading id="process" text="From walkthrough to quality checks." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
+                            <Reveal delay={0.15}>
+                                <p className="lede mt-6 max-w-md">Four steps, the same for a 3,000 square foot suite or a full building. Cleaning starts after you approve the written scope.</p>
+                            </Reveal>
+                        </>
+                    }
+                />
+            </section>
+
+            {/* Floor plan */}
+            <section aria-labelledby="plan" className="surface-night grain overflow-hidden">
+                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
+                <div className="container grid gap-12 py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:py-36">
+                    <div>
+                        <p className="kicker kicker-light">Explore a sample office</p>
+                        <SplitHeading id="plan" text="Every room. Every frequency. In writing." className="mt-5 text-4xl leading-[1.02] text-paper sm:text-5xl lg:text-6xl" />
+                        <Reveal delay={0.15}>
+                            <p className="mt-6 max-w-md text-lg leading-relaxed text-paper/75">
+                                Pick a room on the plan and change how often we come. This is how your scope reads: each area, each task, and when it happens.
+                            </p>
+                            <p className="mt-8">
+                                <a href="#scope" className="btn btn-ghost-light btn-arrow">
+                                    Build a scope for your building
+                                </a>
+                            </p>
+                        </Reveal>
+                    </div>
+                    <Reveal delay={0.1}>
+                        <FloorPlan />
+                    </Reveal>
+                </div>
+            </section>
+
+            {/* Example scope */}
+            <section id="scope" aria-labelledby="scope-h" className="scroll-mt-20 bg-stone">
+                <div className="container py-24 lg:py-36">
+                    <p className="kicker">Example scope</p>
+                    <SplitHeading id="scope-h" text="See what gets cleaned, and when." className="mt-5 max-w-3xl text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
+                    <Reveal delay={0.15}>
+                        <p className="lede mt-6 max-w-2xl">
+                            Choose a facility, the areas that matter most and how often. You get a sample task list you can edit, print or send with your bid request.
+                        </p>
+                    </Reveal>
+                    <Reveal delay={0.1} className="mt-12">
+                        <ScopeBuilder />
+                    </Reveal>
+                </div>
+            </section>
+
+            {/* Standards */}
+            <section aria-labelledby="evidence" className="bg-paper">
+                <Standards
+                    heading={
+                        <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
+                            <div>
+                                <p className="kicker">What you can check before you hire</p>
+                                <SplitHeading id="evidence" text="Judge us on the paperwork." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
+                            </div>
+                            <Reveal delay={0.15}>
+                                <p className="lede max-w-lg">
+                                    We don’t publish client names, logos or reviews without permission. What we can show you is how the work is defined and checked.
+                                </p>
+                            </Reveal>
+                        </div>
+                    }
+                />
+            </section>
+
+            {/* Coverage */}
+            <section aria-labelledby="coverage" className="surface-night grain overflow-hidden">
+                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
+                <div className="container py-24 lg:py-36">
+                    <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
+                        <div>
+                            <p className="kicker kicker-light">Where we work</p>
+                            <SplitHeading id="coverage" text="Four cities, one standard." className="mt-5 text-4xl leading-[1.02] text-paper sm:text-5xl lg:text-6xl" />
+                        </div>
+                        <Reveal delay={0.15}>
+                            <p className="max-w-lg text-lg leading-relaxed text-paper/75">
+                                We come to you in {AREA_LIST}. Choose a city on the map.{' '}
+                                <Link href="/service-area" className="font-semibold text-paper underline decoration-copper-300 decoration-2">
+                                    Service area details
+                                </Link>
+                            </p>
+                        </Reveal>
+                    </div>
+                    <div className="mt-14">
+                        <CoverageMap />
+                    </div>
+                </div>
+            </section>
+
+            {/* FAQ */}
+            <section aria-labelledby="faq" className="bg-paper">
+                <div className="container grid gap-12 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:py-36">
+                    <div>
+                        <p className="kicker">Questions buyers ask</p>
+                        <SplitHeading id="faq" text="Before you book." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
+                    </div>
+                    <Stagger>
+                        <RevealItem>
+                            <Faq items={FAQS} />
+                        </RevealItem>
+                    </Stagger>
+                </div>
+            </section>
+
+            <CtaBand />
+        </>
     );
 }
