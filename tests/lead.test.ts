@@ -128,3 +128,31 @@ describe('POST /api/lead', () => {
         expect((await send(valid())).status).toBe(429);
     });
 });
+
+describe('lead relay hardening', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        delete process.env.LEAD_RELAY_URL;
+        delete process.env.LEAD_RELAY_SECRET;
+    });
+
+    it('caps total deliveries even when every request claims a new IP', async () => {
+        vi.resetModules();
+        const { POST } = await import('../app/api/lead/route');
+        let last = 0;
+        for (let i = 0; i < 31; i++) {
+            const res = await POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(valid()), headers: { 'cf-connecting-ip': `203.0.113.${i}` } }));
+            last = res.status;
+        }
+        expect(last).toBe(429);
+    });
+
+    it('sends the shared secret only when configured', async () => {
+        process.env.LEAD_RELAY_URL = 'https://relay.invalid/hook';
+        process.env.LEAD_RELAY_SECRET = 's3cret';
+        const fetchSpy = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+        vi.stubGlobal('fetch', fetchSpy);
+        await post(valid());
+        expect(JSON.parse(fetchSpy.mock.calls[0][1].body).secret).toBe('s3cret');
+    });
+});

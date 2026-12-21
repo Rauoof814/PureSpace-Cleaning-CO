@@ -21,12 +21,20 @@ const hits = new Map<string, number[]>();
 const seen = new Map<string, number>();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
+// The client IP header can be spoofed by anyone who bypasses Cloudflare and calls the Vercel origin directly,
+// so a global cap bounds owner notifications no matter how the per-IP key is faked.
+const MAX_GLOBAL_PER_WINDOW = 30;
+let globalHits: number[] = [];
 
 function rateLimited(ip: string, now: number) {
+    if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] >= WINDOW_MS) hits.delete(k);
+    if (seen.size > 5000) for (const [k, t] of seen) if (now - t >= WINDOW_MS) seen.delete(k);
     const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
     recent.push(now);
     hits.set(ip, recent);
-    return recent.length > MAX_PER_WINDOW;
+    globalHits = globalHits.filter((t) => now - t < WINDOW_MS);
+    globalHits.push(now);
+    return recent.length > MAX_PER_WINDOW || globalHits.length > MAX_GLOBAL_PER_WINDOW;
 }
 
 async function relay(lead: Lead): Promise<boolean> {
@@ -53,6 +61,8 @@ async function relay(lead: Lead): Promise<boolean> {
                     fields: lead,
                 },
                 notify: notifyTo(),
+                // Verified in the Apps Script doPost once the owner sets the same Script Property.
+                ...(process.env.LEAD_RELAY_SECRET ? { secret: process.env.LEAD_RELAY_SECRET } : {}),
             }),
         });
         return res.ok;
