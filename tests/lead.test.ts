@@ -1,0 +1,130 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { NextRequest } from 'next/server';
+import { leadSchema, leadSummary } from '@/lib/lead';
+import { FACILITIES } from '@/content/scope';
+import { SERVICE_OPTIONS, FACILITY_TYPES } from '@/lib/lead';
+
+const valid = () => ({
+    kind: 'recurring',
+    name: 'Pat Doe',
+    company: '',
+    contactMethod: 'email',
+    email: 'pat@example.com',
+    phone: '',
+    location: 'Bellevue',
+    facility: 'Office',
+    service: 'Office & building janitorial',
+    website: '',
+    requestId: `test-${Math.random().toString(36).slice(2)}`,
+});
+
+let ipCounter = 0;
+const post = async (body: unknown, ip = `10.0.0.${++ipCounter}`) => {
+    vi.resetModules();
+    const { POST } = await import('../app/api/lead/route');
+    return POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': ip } }));
+};
+
+describe('lead schema', () => {
+    it('accepts a minimal request and "unsure" answers', () => {
+        expect(leadSchema.safeParse(valid()).success).toBe(true);
+        expect(leadSchema.safeParse({ ...valid(), kind: 'unsure', facility: 'Unsure', service: 'Unsure' }).success).toBe(true);
+    });
+
+    it('requires the chosen contact method', () => {
+        const r = leadSchema.safeParse({ ...valid(), email: 'nope' });
+        expect(r.success).toBe(false);
+        const p = leadSchema.safeParse({ ...valid(), contactMethod: 'phone', email: '', phone: '253-555-01' });
+        expect(p.success).toBe(false);
+        expect(leadSchema.safeParse({ ...valid(), contactMethod: 'phone', email: '', phone: '(253) 555-0100' }).success).toBe(true);
+    });
+
+    it('rejects missing name, location and unknown service', () => {
+        const r = leadSchema.safeParse({ ...valid(), name: '', location: '', service: 'Rocket polishing' });
+        expect(r.success).toBe(false);
+        const keys = r.success ? [] : r.error.issues.map((i) => i.path[0]);
+        expect(keys).toEqual(expect.arrayContaining(['name', 'location', 'service']));
+    });
+
+    it('summary includes only what was given', () => {
+        const s = leadSummary(leadSchema.parse(valid()));
+        expect(s).toContain('Recurring service');
+        expect(s).not.toContain('Company:');
+    });
+
+    it('scope builder presets match real form options', () => {
+        for (const f of FACILITIES) {
+            expect(SERVICE_OPTIONS).toContain(f.serviceName);
+            expect(FACILITY_TYPES).toContain(f.facilityType);
+        }
+    });
+});
+
+describe('POST /api/lead', () => {
+    const env = { ...process.env };
+    beforeEach(() => {
+        delete process.env.LEAD_RELAY_URL;
+        vi.stubEnv('NODE_ENV', 'test');
+    });
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+        process.env = { ...env };
+    });
+
+    it('accepts a valid lead via the local stub (no real inbox)', async () => {
+        const fetchSpy = vi.fn();
+        vi.stubGlobal('fetch', fetchSpy);
+        const res = await post(valid());
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ ok: true });
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('returns field errors for bad input', async () => {
+        const res = await post({ ...valid(), name: '' });
+        expect(res.status).toBe(400);
+        expect((await res.json()).errors.name).toBeTruthy();
+    });
+
+    it('never reports success when delivery fails', async () => {
+        process.env.LEAD_RELAY_URL = 'https://relay.invalid/hook';
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('down', { status: 500 })));
+        const res = await post(valid());
+        expect(res.status).toBe(502);
+        expect((await res.json()).ok).toBe(false);
+    });
+
+    it('relays to the configured URL with the owner notification shape', async () => {
+        process.env.LEAD_RELAY_URL = 'https://relay.invalid/hook';
+        const fetchSpy = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+        vi.stubGlobal('fetch', fetchSpy);
+        const res = await post(valid());
+        expect(res.status).toBe(200);
+        const body = JSON.parse(fetchSpy.mock.calls[0][1].body);
+        expect(body.type).toBe('lead');
+        expect(body.payload.message).toContain('Bellevue');
+        expect(body.notify.emailTo).toBeTruthy();
+    });
+
+    it('swallows honeypot submissions without delivering', async () => {
+        process.env.LEAD_RELAY_URL = 'https://relay.invalid/hook';
+        const fetchSpy = vi.fn();
+        vi.stubGlobal('fetch', fetchSpy);
+        const res = await post({ ...valid(), website: 'http://spam.example' });
+        expect(res.status).toBe(200);
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('treats a repeated request id as a duplicate and rate-limits floods', async () => {
+        vi.resetModules();
+        const { POST } = await import('../app/api/lead/route');
+        const send = (b: unknown) =>
+            POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(b), headers: { 'x-forwarded-for': '10.9.9.9' } }));
+        const lead = valid();
+        expect(await (await send(lead)).json()).toEqual({ ok: true });
+        expect(await (await send(lead)).json()).toEqual({ ok: true, duplicate: true });
+        for (let i = 0; i < 3; i++) await send(valid());
+        expect((await send(valid())).status).toBe(429);
+    });
+});

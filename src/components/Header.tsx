@@ -2,281 +2,111 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, Menu, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useEffect, useId, useState } from 'react';
 import { SITE } from '@/lib/config';
+import { TrackedLink } from './TrackedLink';
 
-const NAV = [
+export const NAV = [
     { label: 'Services', href: '/services' },
     { label: 'Industries', href: '/industries' },
-    { label: 'Company', href: '/about' },
-    { label: 'Case Studies', href: '/case-studies' },
+    { label: 'Service area', href: '/service-area' },
+    { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
 ];
 
-function cx(...classes: Array<string | false | undefined | null>) {
-    return classes.filter(Boolean).join(' ');
-}
-
-function useLockBodyScroll(locked: boolean) {
-    useEffect(() => {
-        if (!locked) return;
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-
-        return () => {
-            document.body.style.overflow = prev;
-        };
-    }, [locked]);
-}
-
 export function Header() {
     const pathname = usePathname();
-    const [scrolled, setScrolled] = useState(false);
     const [open, setOpen] = useState(false);
-    const panelRef = useRef<HTMLDivElement | null>(null);
+    const menuId = useId();
 
-    useLockBodyScroll(open);
-
+    useEffect(() => setOpen(false), [pathname]);
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 10);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
-
-    useEffect(() => {
-        const onResize = () => {
-            if (window.innerWidth >= 1024) setOpen(false);
-        };
-
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-
-    useEffect(() => {
-        function onKey(e: KeyboardEvent) {
-            if (e.key === 'Escape') setOpen(false);
-        }
-
-        function onMouseDown(e: MouseEvent) {
-            if (!open) return;
-            const target = e.target as Node;
-
-            if (panelRef.current && !panelRef.current.contains(target)) {
-                setOpen(false);
-            }
-        }
-
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
         window.addEventListener('keydown', onKey);
-        window.addEventListener('mousedown', onMouseDown);
-
-        return () => {
-            window.removeEventListener('keydown', onKey);
-            window.removeEventListener('mousedown', onMouseDown);
-        };
+        return () => window.removeEventListener('keydown', onKey);
     }, [open]);
 
-    const activeHref = useMemo(() => {
-        if (!pathname) return '';
-        const hit = NAV.find((item) => pathname === item.href || pathname.startsWith(item.href + '/'));
-        return hit?.href ?? '';
-    }, [pathname]);
-
-    const siteName = SITE?.name ?? 'PureSpace Cleaning Co.';
+    const isActive = (href: string) => pathname === href || pathname?.startsWith(href + '/');
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50">
-            <div
-                className={cx(
-                    'transition-all duration-300',
-                    scrolled
-                        ? 'bg-[#060913]/95 backdrop-blur-2xl border-b border-white/10 shadow-xl'
-                        : 'bg-[#060913]/90 backdrop-blur-xl border-b border-white/5'
-                )}
-            >
-                <div className="container">
-                    <div className="flex h-16 md:h-20 items-center justify-between gap-2">
-                        {/* Brand */}
-                        <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-                            <div className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0">
-                                <Image
-                                    src="/logo_1.png"
-                                    alt="PureSpace Cleaning Co."
-                                    fill
-                                    className="object-contain"
-                                    priority
-                                />
-                            </div>
+        <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-pine-900 focus:px-4 focus:py-2 focus:text-paper">
+                Skip to content
+            </a>
+            <div className="container flex h-16 items-center justify-between gap-3 lg:h-[72px]">
+                <Link href="/" className="flex min-w-0 items-center gap-2.5 no-underline" aria-label={`${SITE.name} home`}>
+                    <Image src="/brand/mark-96.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded" priority />
+                    <span className="min-w-0 leading-tight">
+                        <span className="block whitespace-nowrap text-[15px] font-semibold text-ink sm:text-base">
+                            PureSpace<span className="hidden min-[420px]:inline"> Cleaning Co.</span>
+                        </span>
+                        <span className="hidden whitespace-nowrap text-xs text-muted sm:block">Commercial cleaning</span>
+                    </span>
+                </Link>
 
-                            <div className="min-w-0 leading-tight">
-                                <div className="text-luxury-silver font-semibold tracking-wide text-sm min-[360px]:text-base sm:text-lg truncate">
-                                    {siteName}
-                                </div>
+                <nav aria-label="Main" className="hidden xl:block">
+                    <ul className="flex items-center gap-1">
+                        {NAV.map((item) => (
+                            <li key={item.href}>
+                                <Link
+                                    href={item.href}
+                                    aria-current={isActive(item.href) ? 'page' : undefined}
+                                    className="whitespace-nowrap rounded px-2.5 py-2 text-[15px] font-medium text-ink no-underline hover:bg-stone aria-[current=page]:text-pine-700 aria-[current=page]:underline aria-[current=page]:decoration-copper-500 aria-[current=page]:decoration-2"
+                                >
+                                    {item.label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
 
-                                <div className="text-[9px] min-[360px]:text-[10px] sm:text-[11px] text-luxury-silver/60 tracking-[0.18em] sm:tracking-[0.22em] truncate">
-                                    COMMERCIAL CLEANING
-                                </div>
-                            </div>
-                        </Link>
-
-                        {/* Desktop Nav */}
-                        <nav className="hidden lg:flex items-center">
-                            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2 py-2">
-                                {NAV.map((item) => {
-                                    const isActive = activeHref === item.href;
-
-                                    return (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            className={cx('navlink text-sm', isActive && 'navlink-active')}
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </nav>
-
-                        {/* Right Actions */}
-                        <div className="flex shrink-0 items-center gap-2">
-                            {/* Modern mobile call button */}
-                            <a
-                                href={SITE.telHref}
-                                aria-label={`Call ${SITE.phone}`}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-luxury-accent shadow-lg shadow-black/20 transition hover:bg-white/[0.1] md:w-auto md:px-4 md:gap-2"
-                            >
-                                <Phone size={18} strokeWidth={2.4} />
-                                <span className="hidden md:inline text-sm font-semibold text-luxury-silver/85">
-                                    {SITE.phone}
-                                </span>
-                            </a>
-
-                            <Link
-                                href="/booking"
-                                className="btn btn-primary shrink-0 px-4 py-2 text-sm max-[380px]:px-3 max-[380px]:text-[13px]"
-                            >
-                                Book Now <span aria-hidden>→</span>
-                            </Link>
-
-                            <button
-                                type="button"
-                                className="lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-luxury-silver shadow-lg shadow-black/20 transition hover:bg-white/[0.1]"
-                                aria-label={open ? 'Close menu' : 'Open menu'}
-                                onClick={() => setOpen((value) => !value)}
-                            >
-                                {open ? <X size={24} /> : <Menu size={25} />}
-                            </button>
-                        </div>
-                    </div>
+                <div className="flex shrink-0 items-center gap-2">
+                    <TrackedLink event="call_click" href={SITE.telHref} className="btn btn-secondary px-3 sm:px-4" aria-label={`Call ${SITE.phone}`}>
+                        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+                        </svg>
+                        <span className="hidden whitespace-nowrap sm:inline">{SITE.phone}</span>
+                    </TrackedLink>
+                    <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-primary hidden whitespace-nowrap md:inline-flex">
+                        Request a walkthrough
+                    </TrackedLink>
+                    <button
+                        type="button"
+                        className="btn btn-secondary px-3 xl:hidden"
+                        aria-expanded={open}
+                        aria-controls={menuId}
+                        onClick={() => setOpen((v) => !v)}
+                    >
+                        {open ? 'Close' : 'Menu'}
+                    </button>
                 </div>
             </div>
 
-            {/* Mobile Drawer */}
-            <AnimatePresence>
-                {open && (
-                    <>
-                        <motion.div
-                            className="fixed inset-0 z-[55] bg-black/70 backdrop-blur-md"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                        />
-
-                        <motion.aside
-                            ref={panelRef}
-                            className="fixed right-0 top-0 bottom-0 z-[60] w-[88%] max-w-sm border-l border-white/10 bg-[#060913] shadow-2xl"
-                            initial={{ x: 420 }}
-                            animate={{ x: 0 }}
-                            exit={{ x: 420 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                        >
-                            <div className="p-5 flex items-center justify-between gap-4 border-b border-white/10 bg-[#060913]">
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <div className="relative h-10 w-10 shrink-0">
-                                        <Image
-                                            src="/logo_1.png"
-                                            alt="PureSpace Cleaning Co."
-                                            fill
-                                            className="object-contain"
-                                        />
-                                    </div>
-
-                                    <div className="min-w-0">
-                                        <div className="text-luxury-silver font-semibold tracking-wide truncate">
-                                            {siteName}
-                                        </div>
-                                        <div className="text-[11px] text-luxury-silver/60 tracking-[0.22em] truncate">
-                                            COMMERCIAL CLEANING
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-luxury-silver transition hover:bg-white/[0.1]"
-                                    aria-label="Close menu"
-                                    onClick={() => setOpen(false)}
-                                >
-                                    <X size={24} />
-                                </button>
-                            </div>
-
-                            <div className="p-5 space-y-3">
-                                <a
-                                    href={SITE.telHref}
-                                    onClick={() => setOpen(false)}
-                                    className="btn btn-outline w-full justify-center gap-2"
-                                >
-                                    <Phone size={18} />
-                                    Call {SITE.phone}
-                                </a>
-
-                                {NAV.map((item) => {
-                                    const isActive = activeHref === item.href;
-
-                                    return (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            onClick={() => setOpen(false)}
-                                            className={cx(
-                                                'block rounded-2xl px-5 py-4 border border-white/10 bg-white/[0.06] hover:bg-white/[0.1] transition-colors text-base font-medium',
-                                                isActive ? 'text-luxury-silver' : 'text-luxury-silver/85'
-                                            )}
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    );
-                                })}
-
-                                <Link
-                                    href="/booking"
-                                    onClick={() => setOpen(false)}
-                                    className="btn btn-primary w-full justify-center mt-5"
-                                >
-                                    Book Now <span aria-hidden>→</span>
-                                </Link>
-
-                                <Link
-                                    href="/contact"
-                                    onClick={() => setOpen(false)}
-                                    className="btn btn-ghost w-full justify-center"
-                                >
-                                    Request a Proposal
-                                </Link>
-
-                                <p className="pt-4 text-xs leading-relaxed text-luxury-silver/55">
-                                    Premium commercial cleaning for offices and facilities.
-                                </p>
-                            </div>
-                        </motion.aside>
-                    </>
-                )}
-            </AnimatePresence>
+            <nav id={menuId} aria-label="Main" hidden={!open} className="border-t border-line bg-paper xl:hidden">
+                <ul className="container py-3">
+                    {NAV.map((item) => (
+                        <li key={item.href}>
+                            <Link
+                                href={item.href}
+                                aria-current={isActive(item.href) ? 'page' : undefined}
+                                className="block border-b border-line py-3 text-lg font-medium text-ink no-underline aria-[current=page]:text-pine-700"
+                            >
+                                {item.label}
+                            </Link>
+                        </li>
+                    ))}
+                    <li className="grid gap-2 py-4 sm:grid-cols-2">
+                        <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-primary">
+                            Request a walkthrough
+                        </TrackedLink>
+                        <Link href="/contact" className="btn btn-secondary">
+                            Send a bid request
+                        </Link>
+                    </li>
+                </ul>
+            </nav>
         </header>
     );
 }

@@ -1,154 +1,226 @@
-import data from "@/content/services.json";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { SITE } from "@/lib/config";
-import { ServiceDetailClient } from "@/components/ServiceDetailClient";
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { SITE, AREA_LIST } from '@/lib/config';
+import { SERVICES, getService } from '@/content/services';
+import { JsonLd, ORG_ID, areaServed, breadcrumbLd } from '@/components/JsonLd';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { TrackedLink } from '@/components/TrackedLink';
+import { CtaBand } from '@/components/CtaBand';
 
-type ServiceItem = {
-    slug: string;
-    title: string;
-    intro?: string;
-    inclusions?: string[];
-    addons?: string[];
-    industries?: string[];
-};
-
-function getAllServices(): ServiceItem[] {
-    return Object.values(data as unknown as Record<string, ServiceItem>).filter((s) => s?.slug && s?.title);
-}
+export const dynamicParams = false; // unknown slugs are real 404s
 
 export function generateStaticParams() {
-    return getAllServices().map((s) => ({ slug: s.slug }));
+    return SERVICES.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({
-    params,
-}: {
-    params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-    const { slug } = await params;
-    const svc = getAllServices().find((s) => s.slug === slug);
-
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const svc = getService((await params).slug);
     if (!svc) return {};
-
-    const title = `${svc.title} | ${SITE.name}`;
-    const description =
-        svc.intro ??
-        `Explore ${svc.title}: scope, inclusions, optional add-ons, and how PureSpace delivers consistent commercial cleaning across Washington.`;
-
-    const url = `${SITE.url}/services/${svc.slug}`;
-
+    const path = `/services/${svc.slug}`;
     return {
-        title,
-        description,
-        alternates: { canonical: url },
-        openGraph: {
-            title,
-            description,
-            url,
-            type: "website",
-        },
+        title: { absolute: `${svc.metaTitle} | PureSpace` },
+        description: svc.description,
+        alternates: { canonical: path },
+        openGraph: { title: svc.h1, description: svc.description, url: path },
     };
 }
 
-export default async function ServicePage({
-    params,
-}: {
-    params: Promise<{ slug: string }>;
-}) {
-    const { slug } = await params;
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+    return (
+        <section id={id} aria-labelledby={`${id ?? title}-h`} className="border-t border-line py-10">
+            <h2 id={`${id ?? title}-h`} className="text-2xl">
+                {title}
+            </h2>
+            <div className="mt-5">{children}</div>
+        </section>
+    );
+}
 
-    const services = getAllServices();
-    const svc = services.find((s) => s.slug === slug);
-    if (!svc) return notFound();
+const List = ({ items }: { items: string[] }) => (
+    <ul className="space-y-2 text-[17px]">
+        {items.map((it) => (
+            <li key={it} className="flex gap-3">
+                <span aria-hidden className="mt-[11px] h-[2px] w-3 shrink-0 bg-copper-500" />
+                {it}
+            </li>
+        ))}
+    </ul>
+);
 
-    const related = services.filter((s) => s.slug !== svc.slug).slice(0, 6);
-
-    const url = `${SITE.url}/services/${svc.slug}`;
-
-    // JSON-LD: Service + BreadcrumbList (no pricing, no fake claims)
-    const jsonLd = [
-        {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
-                { "@type": "ListItem", position: 2, name: "Services", item: `${SITE.url}/services` },
-                { "@type": "ListItem", position: 3, name: svc.title, item: url },
-            ],
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "Service",
-            name: svc.title,
-            description: svc.intro ?? "",
-            url,
-            areaServed: {
-                "@type": "AdministrativeArea",
-                name: "Washington",
-            },
-            provider: {
-                "@type": "LocalBusiness",
-                name: SITE.name,
-                url: SITE.url,
-                telephone: SITE.telHref.replace("tel:", ""),
-            },
-        },
+export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
+    const svc = getService((await params).slug);
+    if (!svc) notFound();
+    const path = `/services/${svc.slug}`;
+    const related = svc.related.map(getService).filter((s): s is NonNullable<typeof s> => Boolean(s));
+    const crumbs = [
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services' },
+        { name: svc.name, path },
     ];
 
     return (
-        <div className="min-h-screen bg-luxury-dark">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        <>
+            <JsonLd
+                data={[
+                    breadcrumbLd(crumbs),
+                    {
+                        '@context': 'https://schema.org',
+                        '@type': 'Service',
+                        '@id': `${SITE.url}${path}#service`,
+                        name: svc.h1,
+                        serviceType: svc.name,
+                        description: svc.description,
+                        url: `${SITE.url}${path}`,
+                        provider: { '@id': ORG_ID },
+                        areaServed,
+                    },
+                ]}
             />
-
-            {/* Server-rendered HERO (SEO) */}
-            <section className="relative pt-28 pb-12 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-luxury-dark via-luxury-card to-luxury-darker" />
-                <div className="absolute inset-0 bg-luxury-grid opacity-15" />
-
-                <div className="container relative z-10">
-                    <div className="max-w-4xl">
-                        <div className="kicker w-fit">Service</div>
-
-                        <h1 className="mt-6 text-4xl md:text-6xl h-title text-luxury-silver">
-                            {svc.title}
-                        </h1>
-
-                        {svc.intro ? <p className="mt-4 p-lead">{svc.intro}</p> : null}
-
-                        <div className="mt-7 flex flex-col sm:flex-row gap-2">
-                            <Link href="/services" className="btn btn-outline w-full sm:w-auto justify-center">
-                                ← Back to services
-                            </Link>
-                            <Link href="/booking" className="btn btn-primary w-full sm:w-auto justify-center">
-                                Book walkthrough →
-                            </Link>
-                        </div>
-
-                        {(svc.industries?.length ?? 0) > 0 ? (
-                            <div className="mt-8 flex flex-wrap gap-2">
-                                {svc.industries!.map((x) => (
-                                    <Link key={x} href="/industries" className="badge">
-                                        {x}
-                                    </Link>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="mt-8 flex flex-wrap gap-2">
-                                <span className="badge">Custom scope</span>
-                                <span className="badge">Inspection-ready</span>
-                                <span className="badge">Washington coverage</span>
-                            </div>
-                        )}
+            <div className="border-b border-line">
+                <div className="container py-10 lg:py-14">
+                    <Breadcrumbs items={crumbs} />
+                    <p className="eyebrow mt-6">{svc.kind === 'recurring' ? 'Recurring cleaning' : 'One-time project'}</p>
+                    <h1 className="mt-3 max-w-3xl text-4xl sm:text-5xl">{svc.h1}</h1>
+                    <p className="lede mt-5 max-w-prose">{svc.lead}</p>
+                    <p className="mt-3 max-w-prose text-[15px] text-muted">
+                        For {svc.forWho.charAt(0).toLowerCase() + svc.forWho.slice(1)} Serving {AREA_LIST}.
+                    </p>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                        <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-primary">
+                            Request a walkthrough
+                        </TrackedLink>
+                        <Link href={`/contact?service=${svc.slug}`} className="btn btn-secondary">
+                            Send a bid request
+                        </Link>
                     </div>
                 </div>
-            </section>
+            </div>
 
-            {/* Client-enhanced detail (motion + premium layout) */}
-            <ServiceDetailClient svc={svc} related={related} />
-        </div>
+            <div className="container grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+                <article className="min-w-0 pb-8">
+                    <Section title="What’s included">
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[520px] border-collapse text-left text-[15px]">
+                                <caption className="sr-only">Tasks by area and when they happen</caption>
+                                <thead>
+                                    <tr className="border-b-2 border-pine-800">
+                                        <th scope="col" className="py-2 pr-4 font-semibold">Area</th>
+                                        <th scope="col" className="py-2 pr-4 font-semibold">Tasks</th>
+                                        <th scope="col" className="py-2 font-semibold">When</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {svc.areas.map((a) => (
+                                        <tr key={a.area} className="border-b border-line align-top">
+                                            <th scope="row" className="py-3 pr-4 font-semibold">{a.area}</th>
+                                            <td className="py-3 pr-4">
+                                                <ul className="space-y-1">
+                                                    {a.tasks.map((t) => <li key={t}>{t}</li>)}
+                                                </ul>
+                                            </td>
+                                            <td className="py-3 text-muted">{a.when}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="mt-4 text-sm text-muted">Your scope is written after the walkthrough and can add or remove any of these.</p>
+                    </Section>
+
+                    <Section title={svc.kind === 'recurring' ? 'Frequency options' : 'Phases and scheduling'}>
+                        <List items={svc.frequency} />
+                    </Section>
+
+                    <Section title="Access and coordination">
+                        <dl className="grid gap-5 sm:grid-cols-2">
+                            {svc.access.map((a) => (
+                                <div key={a.label}>
+                                    <dt className="font-semibold">{a.label}</dt>
+                                    <dd className="mt-1 text-[15px] leading-relaxed text-muted">{a.text}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </Section>
+
+                    <Section title="How quality is checked">
+                        <List items={svc.quality} />
+                    </Section>
+
+                    {svc.checklist && (
+                        <Section id="checklist" title={svc.checklist.title}>
+                            <p className="text-muted">{svc.checklist.intro}</p>
+                            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                                {svc.checklist.groups.map((g) => (
+                                    <div key={g.heading}>
+                                        <h3 className="text-sm font-semibold uppercase tracking-wide text-pine-700">{g.heading}</h3>
+                                        <ul className="mt-2 space-y-1.5 text-[15px]">
+                                            {g.items.map((it) => (
+                                                <li key={it} className="flex gap-2">
+                                                    <span aria-hidden className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-sm border border-pine-700" />
+                                                    {it}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                        </Section>
+                    )}
+
+                    <Section title="Not included">
+                        <List items={svc.exclusions} />
+                    </Section>
+
+                    <Section title="What affects the price">
+                        <List items={svc.costDrivers} />
+                        <p className="mt-4 text-[15px] text-muted">We don’t publish prices. They are written after a walkthrough, once we have seen the space.</p>
+                    </Section>
+
+                    <Section title="What we need for a proposal">
+                        <List items={svc.proposalNeeds} />
+                        <p className="mt-5">
+                            <Link href={`/contact?service=${svc.slug}`} className="link">
+                                Send these details in a bid request
+                            </Link>
+                        </p>
+                    </Section>
+
+                    <Section title="Questions buyers ask">
+                        <div className="space-y-6">
+                            {svc.faqs.map((f) => (
+                                <div key={f.q}>
+                                    <h3 className="text-lg">{f.q}</h3>
+                                    <p className="mt-1.5 max-w-prose leading-relaxed text-muted">{f.a}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </Section>
+                </article>
+
+                <aside aria-label="Related services" className="pb-10 lg:pt-10">
+                    <div className="lg:sticky lg:top-24">
+                        <h2 className="text-base font-semibold">Often paired with</h2>
+                        <ul className="mt-3 divide-y divide-line border-y border-line">
+                            {related.map((r) => (
+                                <li key={r.slug}>
+                                    <Link href={`/services/${r.slug}`} className="block py-3 text-[15px] font-medium text-pine-700 hover:underline">
+                                        {r.name}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="mt-6 text-[15px]">
+                            <Link href="/industries" className="link">Cleaning by industry</Link>
+                        </p>
+                        <p className="mt-2 text-[15px]">
+                            <Link href="/service-area" className="link">Service area</Link>
+                        </p>
+                    </div>
+                </aside>
+            </div>
+
+            <CtaBand />
+        </>
     );
 }

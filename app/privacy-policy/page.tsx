@@ -1,79 +1,61 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata } from 'next';
+import { SITE } from '@/lib/config';
 
 export const metadata: Metadata = {
-    title: "Privacy Policy | PureSpace Cleaning Co.",
-    description:
-        "Privacy policy for PureSpace Cleaning Co. Learn how we collect, use, and protect information submitted through our website.",
+    title: 'Privacy Policy',
+    description: `How ${SITE.name} collects and uses information sent through this website.`,
+    alternates: { canonical: '/privacy-policy' },
 };
+
+const UPDATED = 'December 20, 2026';
 
 export default function PrivacyPolicyPage() {
     return (
-        <div className="container py-14">
-            <div className="max-w-3xl">
-                <div className="kicker w-fit">Legal</div>
-                <h1 className="mt-6 text-4xl md:text-5xl h-title text-luxury-silver">
-                    Privacy Policy
-                </h1>
-                <p className="mt-4 p-lead">
-                    This policy explains how PureSpace Cleaning Co. (“PureSpace”) collects and uses information from this website.
-                </p>
-
-                <div className="mt-10 hr" />
-
-                <div className="mt-10 space-y-8 text-sm text-luxury-silver/75 leading-relaxed">
-                    <section className="card p-8">
-                        <h2 className="text-lg font-semibold text-luxury-silver">Information we collect</h2>
-                        <p className="mt-3">
-                            When you submit a form (contact, booking, proposal request), we may collect your name, email, phone number,
-                            company name, service interest, and message details.
-                        </p>
-                    </section>
-
-                    <section className="card p-8">
-                        <h2 className="text-lg font-semibold text-luxury-silver">How we use it</h2>
-                        <ul className="mt-4 space-y-2">
-                            <li className="flex gap-2"><span className="text-luxury-accent">•</span><span>Respond to your request and schedule walkthroughs</span></li>
-                            <li className="flex gap-2"><span className="text-luxury-accent">•</span><span>Prepare proposals and scopes tailored to your facility</span></li>
-                            <li className="flex gap-2"><span className="text-luxury-accent">•</span><span>Improve our services and website experience</span></li>
-                        </ul>
-                    </section>
-
-                    <section className="card p-8">
-                        <h2 className="text-lg font-semibold text-luxury-silver">Sharing</h2>
-                        <p className="mt-3">
-                            We do not sell your personal information. We may share details only when needed to operate our business
-                            (for example, email delivery providers or scheduling tools), and only for the purpose of serving your request.
-                        </p>
-                    </section>
-
-                    <section className="card p-8">
-                        <h2 className="text-lg font-semibold text-luxury-silver">Retention</h2>
-                        <p className="mt-3">
-                            We keep inquiry records as long as necessary to follow up, provide quotes, and maintain business records.
-                        </p>
-                    </section>
-
-                    <section className="card p-8">
-                        <h2 className="text-lg font-semibold text-luxury-silver">Contact</h2>
-                        <p className="mt-3">
-                            Questions about this policy? Contact us and we’ll respond quickly.
-                        </p>
-
-                        <div className="mt-6 flex flex-col sm:flex-row gap-2">
-                            <Link href="/contact" className="btn btn-primary w-full sm:w-auto justify-center">
-                                Contact us →
-                            </Link>
-                            <Link href="/services" className="btn btn-outline w-full sm:w-auto justify-center">
-                                Explore services
-                            </Link>
-                        </div>
-                    </section>
-
-                    <div className="text-xs text-luxury-silver/50">
-                        Last updated: {new Date().toLocaleDateString()}
-                    </div>
-                </div>
+        <div className="container max-w-3xl py-10 lg:py-14">
+            <h1 className="text-4xl">Privacy policy</h1>
+            <p className="mt-2 text-sm text-muted">Last updated {UPDATED}</p>
+            <div className="mt-8 space-y-8 leading-relaxed [&_h2]:text-xl [&_p]:mt-2 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+                <section>
+                    <h2>What we collect</h2>
+                    <p>
+                        When you send a bid request we receive what you type: your name, company, your preferred email or phone number, city or ZIP code, facility
+                        and service type, and any optional details such as schedule, deadline or scope notes. Please don’t send door codes, alarm codes, patient
+                        information or confidential documents through the website.
+                    </p>
+                    <p>
+                        When you book a walkthrough, Cal.com collects your booking details, including the site address, under its own privacy policy and shares
+                        them with us.
+                    </p>
+                </section>
+                <section>
+                    <h2>How we use it</h2>
+                    <ul>
+                        <li>To reply to you, arrange a walkthrough and prepare a proposal.</li>
+                        <li>To keep a record of inquiries and agreements for our business.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h2>Who handles it</h2>
+                    <p>
+                        Requests are delivered to our inbox through Google services and may be stored in our lead database. The website is hosted by Vercel behind
+                        Cloudflare. We don’t sell personal information or share it for advertising.
+                    </p>
+                </section>
+                <section>
+                    <h2>Measurement</h2>
+                    <p>
+                        If we measure how the website is used, we record only events such as “call button clicked” or “request sent”, with the page and service
+                        involved. We don’t record names, contact details, addresses or what you type in the form.
+                    </p>
+                </section>
+                <section>
+                    <h2>Retention and your choices</h2>
+                    <p>
+                        We keep inquiry records as long as we need them to respond and for ordinary business records. To ask what we hold about you or to have it
+                        deleted, email <a className="link" href={`mailto:${SITE.email}`}>{SITE.email}</a> or call{' '}
+                        <a className="link" href={SITE.telHref}>{SITE.phone}</a>.
+                    </p>
+                </section>
             </div>
         </div>
     );

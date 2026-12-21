@@ -1,130 +1,121 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { getService } from '@/content/services';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { JsonLd, breadcrumbLd } from '@/components/JsonLd';
+import { CtaBand } from '@/components/CtaBand';
 
 export const metadata: Metadata = {
-    title: 'Industries Served | PureSpace Commercial Cleaning',
-    description:
-        'Commercial cleaning services for offices, healthcare (non-clinical), retail, education, property management, construction, and more in the Seattle area.',
+    title: 'Cleaning by Industry',
+    description: 'What goes into a cleaning scope for offices, property managers, medical and dental offices, contractors and rental hosts, and what to ask any vendor.',
+    alternates: { canonical: '/industries' },
 };
 
 const INDUSTRIES = [
     {
-        name: 'Corporate Offices',
-        desc: 'Quiet, consistent cleaning that protects finishes and keeps executive spaces presentation-ready.',
-        bestFor: ['Daily/weekly janitorial', 'Conference rooms', 'Restrooms + breakrooms'],
-        services: ['office-janitorial', 'day-porter', 'windows', 'disinfection'],
+        id: 'offices',
+        name: 'Offices and commercial buildings',
+        who: 'Office administrators and facility managers',
+        scope: 'Nightly or weekly janitorial, day porter hours, periodic floor and carpet care.',
+        ask: ['Who holds our keys and how are they returned?', 'What exactly happens on each visit, and what only happens monthly?', 'How quickly is a missed task corrected?'],
+        services: ['commercial-janitorial', 'carpet-upholstery', 'floor-stripping-waxing', 'window-cleaning'],
     },
     {
-        name: 'Healthcare (Non-Clinical)',
-        desc: 'High-touch and waiting-area sanitation with privacy-aware routines for non-clinical spaces.',
-        bestFor: ['Front desk + waiting areas', 'Restrooms', 'Staff rooms'],
-        services: ['medical-dental', 'disinfection', 'windows'],
+        id: 'property',
+        name: 'Property managers, apartments and HOAs',
+        who: 'Property managers, apartment operators and HOA boards',
+        scope: 'Common areas on a per-area schedule, unit turns, seasonal pressure washing and carpet care.',
+        ask: ['Can lobbies and stairwells be on different schedules?', 'How will we know a visit happened?', 'Who do residents talk to if they have a question?'],
+        services: ['property-common-areas', 'move-out-cleaning', 'pressure-washing', 'carpet-upholstery'],
     },
     {
-        name: 'Retail & Showrooms',
-        desc: 'Merch-first cleaning that keeps floors, glass, and displays sharp under lighting.',
-        bestFor: ['Glass + mirrors', 'Entry presentation', 'Back-of-house resets'],
-        services: ['retail-showroom', 'windows', 'floor-care'],
+        id: 'medical',
+        name: 'Medical and dental offices (non-clinical)',
+        who: 'Practice managers',
+        scope: 'Reception, waiting rooms, restrooms, staff areas and break rooms. Clinical surfaces, sharps and medical waste stay with your staff and licensed haulers.',
+        ask: ['Which rooms are you cleaning, and which stay with our clinical staff?', 'How do cleaners avoid patient information?', 'Will you sign our confidentiality agreement?'],
+        services: ['medical-facility-cleaning', 'floor-stripping-waxing'],
     },
     {
-        name: 'Education',
-        desc: 'Consistent cleaning for classrooms and common spaces with high-traffic attention.',
-        bestFor: ['Common areas', 'Restrooms', 'Gyms/studios'],
-        services: ['schools-gyms', 'disinfection'],
+        id: 'contractors',
+        name: 'General contractors and tenant improvements',
+        who: 'Project managers and superintendents',
+        scope: 'Rough, final and touch-up cleaning priced by phase, with reach limits and haul-off agreed up front.',
+        ask: ['What has to be finished before you start?', 'What height can you reach, and what is excluded?', 'Is the touch-up visit priced separately?'],
+        services: ['construction-cleanup', 'window-cleaning', 'floor-stripping-waxing'],
     },
     {
-        name: 'Property Management',
-        desc: 'Common-area cleaning for lobbies, hallways, gyms, and amenity spaces.',
-        bestFor: ['Lobbies + elevators', 'Amenity rooms', 'Turn-ready presentation'],
-        services: ['office-janitorial', 'windows', 'floor-care', 'carpet-extraction'],
-    },
-    {
-        name: 'Construction / Builders',
-        desc: 'Post-construction rough and final cleans with detail finishing and handoff readiness.',
-        bestFor: ['HEPA dusting', 'Sticker/glue removal', 'Punch-list detail'],
-        services: ['post-construction', 'pressure-washing', 'windows'],
-    },
-    {
-        name: 'Industrial',
-        desc: 'Focused cleaning for offices, break rooms, and non-production areas with durable floor attention.',
-        bestFor: ['Non-production areas', 'Restrooms', 'Entryways'],
-        services: ['office-janitorial', 'floor-care', 'pressure-washing'],
-    },
-    {
-        name: 'HOA / Multifamily',
-        desc: 'Reliable common-area cleaning that keeps tenant-facing spaces consistently clean.',
-        bestFor: ['Hallways + lobbies', 'Stairwells', 'Amenity spaces'],
-        services: ['office-janitorial', 'windows', 'floor-care'],
+        id: 'rentals',
+        name: 'Short-term rental hosts',
+        who: 'Hosts and rental managers',
+        scope: 'Turnovers between checkout and check-in, restocking from your supply, reporting to the owner.',
+        ask: ['What turnaround window do you need?', 'Whose linens and supplies are used?', 'How will I hear about damage or low supplies?'],
+        services: ['airbnb-str-turnovers', 'move-out-cleaning'],
     },
 ];
 
-function slugify(label: string) {
-    return label.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
-}
-
 export default function IndustriesPage() {
+    const crumbs = [
+        { name: 'Home', path: '/' },
+        { name: 'Industries', path: '/industries' },
+    ];
     return (
-        <div className="container py-14">
-            <div className="max-w-3xl">
-                <div className="kicker w-fit">Industries</div>
-                <h1 className="mt-6 text-4xl md:text-5xl h-title text-luxury-silver">
-                    Industries we serve
-                </h1>
-                <p className="mt-4 p-lead">
-                    Commercial cleaning programs designed around your facility type, traffic patterns, and presentation standards.
+        <>
+            <JsonLd data={breadcrumbLd(crumbs)} />
+            <div className="container py-10 lg:py-14">
+                <Breadcrumbs items={crumbs} />
+                <h1 className="mt-6 max-w-3xl text-4xl sm:text-5xl">Cleaning by industry</h1>
+                <p className="lede mt-5 max-w-prose">
+                    What usually goes into a scope for each type of facility, and the questions worth asking any cleaning vendor before you sign, including us.
                 </p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                    {INDUSTRIES.map((x) => (
-                        <a key={x.name} href={`#${slugify(x.name)}`} className="badge">
-                            {x.name}
-                        </a>
-                    ))}
-                </div>
-            </div>
-
-            <div className="mt-10 hr" />
-
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
-                {INDUSTRIES.map((x) => (
-                    <section key={x.name} id={slugify(x.name)} className="card p-8">
-                        <h2 className="text-2xl font-semibold text-luxury-silver">{x.name}</h2>
-                        <p className="mt-3 text-sm text-luxury-silver/70 leading-relaxed">{x.desc}</p>
-
-                        <div className="mt-6">
-                            <div className="text-xs tracking-widest uppercase text-luxury-silver/55">Typical focus</div>
-                            <ul className="mt-3 space-y-2 text-sm text-luxury-silver/75">
-                                {x.bestFor.map((b) => (
-                                    <li key={b} className="flex gap-2">
-                                        <span className="text-luxury-accent">•</span>
-                                        <span>{b}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div className="mt-6">
-                            <div className="text-xs tracking-widest uppercase text-luxury-silver/55">Recommended services</div>
-                            <div className="mt-3 flex flex-wrap gap-2">
-                                {x.services.map((s) => (
-                                    <Link key={s} href={`/services/${s}`} className="badge">
-                                        {s.replace(/-/g, ' ')}
-                                    </Link>
-                                ))}
+                <nav aria-label="Industries on this page" className="mt-8">
+                    <ul className="flex flex-wrap gap-2">
+                        {INDUSTRIES.map((i) => (
+                            <li key={i.id}>
+                                <a href={`#${i.id}`} className="inline-block rounded border border-line bg-white px-3 py-1.5 text-[15px] no-underline hover:border-pine-700">
+                                    {i.name}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+                {INDUSTRIES.map((i) => (
+                    <section key={i.id} id={i.id} aria-labelledby={`${i.id}-h`} className="mt-12 scroll-mt-24 border-t border-line pt-10">
+                        <h2 id={`${i.id}-h`} className="text-3xl">
+                            {i.name}
+                        </h2>
+                        <p className="mt-2 text-muted">For {i.who.toLowerCase()}.</p>
+                        <div className="mt-6 grid gap-10 lg:grid-cols-3">
+                            <div>
+                                <h3 className="text-lg">What usually goes in scope</h3>
+                                <p className="mt-2 leading-relaxed">{i.scope}</p>
                             </div>
-                        </div>
-
-                        <div className="mt-7 flex flex-col sm:flex-row gap-2">
-                            <Link href="/booking" className="btn btn-primary w-full justify-center">
-                                Book walkthrough →
-                            </Link>
-                            <Link href="/services" className="btn btn-outline w-full justify-center">
-                                View services
-                            </Link>
+                            <div>
+                                <h3 className="text-lg">Questions to ask any vendor</h3>
+                                <ul className="mt-2 space-y-2">
+                                    {i.ask.map((q) => (
+                                        <li key={q} className="border-l-2 border-copper-500 pl-3">{q}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 className="text-lg">Related services</h3>
+                                <ul className="mt-2 space-y-2">
+                                    {i.services.map((slug) => {
+                                        const s = getService(slug)!;
+                                        return (
+                                            <li key={slug}>
+                                                <Link href={`/services/${slug}`} className="link">{s.h1}</Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
                         </div>
                     </section>
                 ))}
             </div>
-        </div>
+            <CtaBand />
+        </>
     );
 }

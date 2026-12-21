@@ -2,3 +2,8 @@
 /dist
 /.env
 /.next
+*.tsbuildinfo
+.vercel
+.open-next
+docs/lighthouse/
+.playwright-mcp/

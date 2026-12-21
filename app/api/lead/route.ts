@@ -1,78 +1,106 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { supabaseAdmin } from "@/server/supabase";
+import { NextRequest, NextResponse } from 'next/server';
+import { leadSchema, fieldErrors, leadSummary, type Lead } from '@/lib/lead';
+import { supabaseAdmin } from '@/server/supabase';
 
-export const runtime = "edge";
+export const runtime = 'edge';
 
-const GOOGLE_SCRIPT_URL =
-    "https://script.google.com/macros/s/AKfycbyEtxRgCiwXoitW3Yiw1af-rkbwfNFjVRo66VSC6g3PFruAI5vc0ksaiVsVeTuabxTWbQ/exec";
-
-const schema = z.object({
-    name: z.string().min(1),
-    email: z.string().email(),
-    phone: z.string().min(7),
-    message: z.string().optional(),
+// Existing Google Apps Script relay that emails/texts the owner. Production keeps using it unless
+// LEAD_RELAY_URL overrides it. Outside production with no override, leads go to a local stub so tests
+// never reach a real inbox.
+const PRODUCTION_RELAY =
+    'https://script.google.com/macros/s/AKfycbyEtxRgCiwXoitW3Yiw1af-rkbwfNFjVRo66VSC6g3PFruAI5vc0ksaiVsVeTuabxTWbQ/exec';
+const relayUrl = () => process.env.LEAD_RELAY_URL || (process.env.NODE_ENV === 'production' ? PRODUCTION_RELAY : 'stub');
+const notifyTo = () => ({
+    emailTo: process.env.LEAD_NOTIFY_EMAIL || 'purespacecowa@gmail.com',
+    smsTo: process.env.LEAD_NOTIFY_SMS || '3605230312@tmomail.net',
 });
 
-async function notifyOwner(data: unknown) {
+// shortcut: per-isolate memory, so limits reset on cold start and are not shared across regions.
+// Upgrade to KV/Upstash if spam gets through.
+const hits = new Map<string, number[]>();
+const seen = new Map<string, number>();
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+
+function rateLimited(ip: string, now: number) {
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+    recent.push(now);
+    hits.set(ip, recent);
+    return recent.length > MAX_PER_WINDOW;
+}
+
+async function relay(lead: Lead): Promise<boolean> {
+    const url = relayUrl();
+    if (url === 'stub') {
+        console.info('[lead] stub relay accepted', lead.requestId);
+        return true;
+    }
     try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
             body: JSON.stringify({
-                type: "lead",
+                type: 'lead',
                 submittedAt: new Date().toISOString(),
-                payload: data,
-                notify: {
-                    emailTo: "purespacecowa@gmail.com",
-                    smsTo: "3605230312@tmomail.net",
+                // name/email/phone/message kept at top level for the existing Apps Script template.
+                payload: {
+                    name: lead.name,
+                    email: lead.email,
+                    phone: lead.phone,
+                    company: lead.company,
+                    message: leadSummary(lead),
+                    fields: lead,
                 },
+                notify: notifyTo(),
             }),
         });
-    } catch (e) {
-        console.warn("Lead notification failed:", e);
+        return res.ok;
+    } catch {
+        return false;
     }
 }
 
+async function store(lead: Lead): Promise<boolean> {
+    if (!supabaseAdmin) return false;
+    const { error } = await supabaseAdmin.from('leads').insert({ source: 'web', status: 'new', payload: lead });
+    return !error;
+}
+
 export async function POST(req: NextRequest) {
-    const data = await req.json().catch(() => ({}));
-    const parsed = schema.safeParse(data);
+    const now = Date.now();
+    const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
 
+    const body = await req.json().catch(() => null);
+    const parsed = leadSchema.safeParse(body ?? {});
     if (!parsed.success) {
-        return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+        return NextResponse.json({ ok: false, errors: fieldErrors(parsed.error) }, { status: 400 });
+    }
+    const lead = parsed.data;
+
+    // Honeypot filled: pretend success so bots learn nothing, but deliver nothing.
+    if (lead.website) return NextResponse.json({ ok: true });
+
+    if (rateLimited(ip, now)) {
+        return NextResponse.json(
+            { ok: false, error: 'Too many requests from this connection. Please call or email us instead.' },
+            { status: 429 },
+        );
     }
 
-    await notifyOwner(parsed.data);
+    // Same request id within 10 minutes = a double click or retry that already went through.
+    const prev = seen.get(lead.requestId);
+    if (prev && now - prev < WINDOW_MS) return NextResponse.json({ ok: true, duplicate: true });
 
-    const hasSupabase =
-        !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (hasSupabase && supabaseAdmin) {
-        try {
-            const { data: cust, error: custErr } = await supabaseAdmin
-                .from("customers")
-                .insert({
-                    email: parsed.data.email,
-                    phone: parsed.data.phone,
-                    name: parsed.data.name,
-                })
-                .select()
-                .single();
-
-            if (custErr) throw custErr;
-
-            const { error: leadErr } = await supabaseAdmin.from("leads").insert({
-                customer_id: cust?.id ?? null,
-                source: "web",
-                status: "new",
-                payload: parsed.data,
-            });
-
-            if (leadErr) throw leadErr;
-        } catch (e) {
-            console.warn("Supabase insert skipped:", e);
-        }
+    const [relayed, stored] = await Promise.all([relay(lead), store(lead).catch(() => false)]);
+    if (!relayed && !stored) {
+        console.error('[lead] delivery failed', lead.requestId);
+        return NextResponse.json(
+            { ok: false, error: 'We could not deliver your request. Nothing was sent. Please try again, or call or email us.' },
+            { status: 502 },
+        );
     }
 
+    seen.set(lead.requestId, now);
     return NextResponse.json({ ok: true });
 }
