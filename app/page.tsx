@@ -5,6 +5,7 @@ import { SITE, AREA_LIST } from '@/lib/config';
 import { RECURRING, PROJECTS, OFFICE_CHECKLIST } from '@/content/services';
 import { ScopeBuilder } from '@/components/ScopeBuilder';
 import { PlanLine } from '@/components/PlanLine';
+import { FloorPlan } from '@/components/FloorPlan';
 import { TrackedLink } from '@/components/TrackedLink';
 import { CtaBand } from '@/components/CtaBand';
 
@@ -30,46 +31,46 @@ export default function Home() {
     return (
         <>
             {/* Hero */}
-            <section className="relative overflow-hidden border-b border-line">
-                <div className="container grid items-center gap-8 py-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-12 lg:py-16">
-                    <div>
-                        <p className="eyebrow">{AREA_LIST}, WA</p>
-                        <h1 className="mt-4 text-[2.25rem] leading-[1.08] sm:text-5xl lg:text-[3.4rem]">Commercial cleaning for Seattle-area offices and buildings.</h1>
-                        <p className="lede mt-5 max-w-[34rem]">
+            <section className="hero relative overflow-hidden bg-pine-950 text-paper">
+                <div className="container grid items-center gap-10 py-12 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:py-16">
+                    <div className="hero-copy">
+                        <p className="text-[15px] text-copper-300">{AREA_LIST}, WA</p>
+                        <h1 className="mt-4 text-[2.4rem] leading-[1.04] tracking-[-0.02em] text-paper sm:text-5xl lg:text-[3.6rem]">
+                            Commercial cleaning for Seattle-area offices and buildings.
+                        </h1>
+                        <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-paper/80">
                             Tell us which spaces need attention and when we can work. We’ll walk your facility and put the tasks, frequency and price in writing.
                         </p>
                         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                            <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-primary">
+                            <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-light">
                                 Request a walkthrough
                             </TrackedLink>
-                            <Link href="/contact" className="btn btn-secondary">
+                            <Link href="/contact" className="btn btn-ghost-light">
                                 Send a bid request
                             </Link>
                         </div>
-                        <p className="mt-6 text-[15px] text-muted">
+                        <p className="mt-6 text-[15px] text-paper/70">
                             Or call{' '}
-                            <TrackedLink event="call_click" href={SITE.telHref} className="link">
+                            <TrackedLink event="call_click" href={SITE.telHref} className="font-semibold text-paper underline decoration-copper-300 decoration-2 underline-offset-2">
                                 {SITE.phone}
                             </TrackedLink>
                             . Office hours Mon–Fri 8–6, Sat–Sun 9–4 Pacific. Cleaning is scheduled around your hours.
                         </p>
                     </div>
-                    <figure className="relative">
-                        <div className="relative aspect-[4/3] overflow-hidden rounded-lg lg:aspect-[4/5]">
-                            <Image
-                                src="/images/hero-office.jpg"
-                                alt="A bright, tidy private office with a standing desk, two leather chairs and floor-to-ceiling windows."
-                                fill
-                                priority
-                                fetchPriority="high"
-                                sizes="(min-width: 1024px) 50vw, 100vw"
-                                className="object-cover"
-                            />
-                        </div>
-                        <figcaption className="mt-2 text-xs text-muted">Illustrative photo, not a client site.</figcaption>
-                    </figure>
+                    <FloorPlan />
                 </div>
             </section>
+
+            <figure className="relative h-[44vh] min-h-[280px] overflow-hidden bg-pine-900 lg:h-[62vh]">
+                <Image
+                    src="/images/hero-office.jpg"
+                    alt="A bright, tidy private office with a standing desk, two leather chairs and floor-to-ceiling windows."
+                    fill
+                    sizes="100vw"
+                    className="photo-band object-cover"
+                />
+                <figcaption className="absolute bottom-3 right-4 rounded bg-pine-950/75 px-2 py-1 text-xs text-paper">Illustrative photo, not a client site.</figcaption>
+            </figure>
 
             {/* Two paths */}
             <section aria-labelledby="paths" className="border-b border-line bg-stone">

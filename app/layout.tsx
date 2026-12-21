@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     title: { default: 'Commercial Cleaning Seattle, Bellevue, Tacoma & Auburn | PureSpace', template: `%s | ${SITE.name}` },
     description: SITE.description,
     applicationName: SITE.name,
+    icons: { icon: '/icon.png', apple: '/apple-touch-icon.png' },
     openGraph: { type: 'website', siteName: SITE.name, locale: 'en_US' },
     twitter: { card: 'summary_large_image' },
     robots: isNoindexEnv() ? { index: false, follow: false } : { index: true, follow: true },

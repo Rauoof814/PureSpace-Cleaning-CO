@@ -51,7 +51,32 @@
 .plan-line.is-drawn path { animation: plan-draw 1.6s ease-out forwards; }
 @keyframes plan-draw { to { stroke-dashoffset: 0; } }
 
+
+/* Hero floor plan: one orchestrated load sequence, then motion only in response to the visitor. */
+.fp-chip { @apply cursor-pointer rounded-full border border-paper/25 px-3 py-1 text-[13px] text-paper/80 transition-colors hover:border-paper/60; }
+.fp-chip:has(input:checked) { @apply border-copper-300 bg-copper-300 text-pine-950; }
+.fp-chip:has(input:focus-visible) { outline: 2px solid #e0a27c; outline-offset: 2px; }
+.fp-room { cursor: pointer; outline: none; }
+.fp-room rect { fill: transparent; stroke: rgba(250,247,242,.55); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: plan-draw 1.1s cubic-bezier(.6,0,.2,1) forwards; animation-delay: calc(var(--i) * 140ms + 150ms);
+    transition: fill .25s ease, stroke .25s ease; }
+.fp-room text { fill: rgba(250,247,242,.7); font-size: 14px; font-weight: 600; opacity: 0; animation: fp-fade .5s ease forwards; animation-delay: calc(var(--i) * 140ms + 700ms); pointer-events: none; transition: fill .25s ease; }
+.fp-room[data-active='true'] rect { fill: rgba(224,162,124,.16); stroke: #e0a27c; }
+.fp-room[data-active='true'] text { fill: #faf7f2; }
+.fp-room:focus-visible rect { stroke: #faf7f2; stroke-width: 4; }
+.fp-furniture { fill: none; stroke: rgba(250,247,242,.22); stroke-width: 1.5; opacity: 0; animation: fp-fade .8s ease 1.2s forwards; pointer-events: none; }
+.fp-route { fill: none; stroke: #e0a27c; stroke-width: 2; stroke-dasharray: .006 .01; opacity: 0;
+    animation: fp-fade .6s ease 1.4s forwards, fp-march 30s linear 1.4s infinite; pointer-events: none; }
+.fp-touch { cursor: pointer; outline: none; }
+.fp-touch circle { fill: #b0643a; stroke: #0f2a24; stroke-width: 2; opacity: 0; animation: fp-fade .4s ease 1.6s forwards; transition: fill .2s ease; }
+.fp-touch[data-active='true'] circle, .fp-touch:hover circle { fill: #faf7f2; }
+.fp-touch:focus-visible circle { stroke: #faf7f2; stroke-width: 3; }
+@media (max-width: 639px) { .fp-room text { font-size: 21px; } }
+@keyframes fp-fade { to { opacity: 1; } }
+@keyframes fp-march { to { stroke-dashoffset: -1; } }
+
 @media (prefers-reduced-motion: reduce) {
+    .fp-room rect, .fp-room text, .fp-furniture, .fp-route, .fp-touch circle { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
     html { scroll-behavior: auto; }
     .plan-line path { stroke-dashoffset: 0; animation: none !important; }
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
