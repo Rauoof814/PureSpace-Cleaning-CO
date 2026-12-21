@@ -1,33 +1,32 @@
 # Release: buyer-first rebuild (branch `redesign/buyer-first-2026`)
 
-Base commit: `86b6b35` on `main`. Not pushed. Nothing deployed.
+Base commit: `86b6b35` on `main`. Branch pushed; previews built on both hosts. Production untouched.
 
-## Who does what (read-only evidence, 2026-12-20)
+## Who does what (verified in both dashboards, 2026-12-21)
 
 | Role | Provider | Evidence |
 |---|---|---|
-| App hosting | Vercel | `x-vercel-id` on `www`, `x-matched-path` / `x-nextjs-*` headers on apex |
-| DNS + proxy | Cloudflare | NS `bjorn` / `stephane.ns.cloudflare.com`; `server: cloudflare`, `cf-ray` |
-| Inbound mail | Cloudflare Email Routing | MX `route1-3.mx.cloudflare.net`; SPF `include:_spf.mx.cloudflare.net` only |
-| Outbound mail | Not configured for the domain | No sending provider in SPF; no DMARC record found |
-| Registrar | Not determined | RDAP lookup returned no registrar entity |
-| Source | GitHub `Rauoof814/PureSpace-Cleaning-CO` | `git remote -v` |
+| Live site `purespace.space` | **Cloudflare Pages** project `purespace-cleaning-co` | Apex DNS is a proxied CNAME to `purespace-cleaning-co.pages.dev`; Pages production branch `main`, automatic deployments on |
+| `www.purespace.space` | Vercel project `purespace-cleaning` | `www` A records to Vercel; Vercel redirects `www` to the apex with a 307 |
+| DNS + proxy | Cloudflare | Free plan zone, NS `bjorn` / `stephane` |
+| Inbound mail | Cloudflare Email Routing | MX `route1-3.mx.cloudflare.net`; SPF covers Cloudflare only; no DMARC record |
+| Outbound mail | Not configured for the domain | |
+| Source | GitHub `Rauoof814/PureSpace-Cleaning-CO` | Both hosts deploy from it |
 
-The repo also holds OpenNext/Wrangler config for Cloudflare Pages (commits `0f65a90`–`86b6b35`). Live traffic is still served by Vercel.
+Pages builds with `npx @cloudflare/next-on-pages@1` (deprecated upstream in favor of OpenNext, still working). Every dynamic route must use the edge runtime; today only `/api/lead` is dynamic.
 
 ## Deploy (after owner approval)
 
-1. Confirm in Vercel → Project → Settings → Git that `main` is the production branch. Pushing the branch itself only creates a Preview, which is noindexed by `VERCEL_ENV=preview`.
-2. `git push -u origin redesign/buyer-first-2026` and review the Preview URL.
-3. Merge to `main` with a PR. Vercel builds production.
-4. Production env vars: none are required. Optional: `LEAD_RELAY_URL` (defaults to the existing Apps Script), `LEAD_NOTIFY_EMAIL`, `LEAD_NOTIFY_SMS`, and Supabase keys if used.
-5. Recommended in Vercel → Domains: change `www.purespace.space` from a 307 to a 308 permanent redirect to the apex.
+1. Review the Cloudflare Pages preview of the branch (noindexed by Cloudflare). Do not submit the form there: Pages builds run in production mode, so a submission goes to the real Apps Script relay.
+2. Merge to `main` with a PR. **This deploys production on both Cloudflare Pages (the apex) and Vercel (`www`).**
+3. Env vars: none required (none are set on either host today). Optional: `LEAD_RELAY_URL`, `LEAD_RELAY_SECRET`, `LEAD_NOTIFY_EMAIL`, `LEAD_NOTIFY_SMS`, Supabase keys. On Cloudflare set them under Pages, Settings, Variables and Secrets.
+4. Recommended in Vercel, Domains: change the `www` redirect from 307 to 308.
 
 ## Rollback
 
-- Fastest: Vercel → Deployments → the previous production deployment → **Promote to Production** (instant, no rebuild).
-- Code: `git revert -m 1 <merge-commit>` on `main` and push.
-- Nothing in DNS, Cloudflare, mail routing or Cal.com is changed by this release.
+- Fastest: Cloudflare, Workers & Pages, `purespace-cleaning-co`, Deployments: the previous production deployment, then **Rollback to this deployment** (instant). Do the same on Vercel with **Promote to Production** if `www` matters.
+- Code: `git revert -m 1 <merge-commit>` on `main` and push; both hosts rebuild.
+- Nothing in DNS, Cloudflare settings, mail routing or Cal.com is changed by this release.
 
 ## Post-deploy checks
 
