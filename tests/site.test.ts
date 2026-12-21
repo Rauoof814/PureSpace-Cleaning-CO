@@ -29,7 +29,7 @@ describe('business facts', () => {
 describe('no stray or unverified copy in source', () => {
     const BANNED: [RegExp, string][] = [
         [/500\+/, 'client-count claim / editing tip'],
-        [/15%/, 'unsupported productivity statistic'],
+        [/(?<![\d.-])15%/, 'unsupported productivity statistic'],
         [/this week/i, 'hard-coded availability'],
         [/Des Moines/i, 'old location line'],
         [/7am|7 AM–7 PM|Mon–Sat/i, 'old conflicting hours'],

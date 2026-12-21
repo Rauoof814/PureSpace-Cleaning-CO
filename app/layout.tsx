@@ -1,12 +1,14 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Schibsted_Grotesk } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import { SITE, isNoindexEnv } from '@/lib/config';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { MotionProvider } from '@/components/motion/MotionProvider';
 import { JsonLd, ORG_ID, areaServed } from '@/components/JsonLd';
 
-const sans = Schibsted_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--font-sans' });
+// One variable family: the width axis gives an expanded, architectural display cut for headings.
+const sans = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-sans', axes: ['wdth'] });
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE.url),
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
     formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: '#0f2a24', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#06120e', width: 'device-width', initialScale: 1 };
 
 const orgLd = {
     '@context': 'https://schema.org',
@@ -53,11 +55,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="en-US" className={sans.variable}>
             <body className="flex min-h-screen flex-col font-sans">
                 <JsonLd data={orgLd} />
-                <Header />
-                <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-                    {children}
-                </main>
-                <Footer />
+                <MotionProvider>
+                    <Header />
+                    <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+                        {children}
+                    </main>
+                    <Footer />
+                </MotionProvider>
             </body>
         </html>
     );

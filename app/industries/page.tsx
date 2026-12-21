@@ -1,7 +1,11 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getService } from '@/content/services';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
+import Image from 'next/image';
+import { PageHero } from '@/components/PageHero';
+import { ImageWipe } from '@/components/motion/Parallax';
+import { SplitHeading } from '@/components/motion/SplitHeading';
+import { Reveal } from '@/components/motion/Reveal';
 import { JsonLd, breadcrumbLd } from '@/components/JsonLd';
 import { CtaBand } from '@/components/CtaBand';
 
@@ -14,6 +18,8 @@ export const metadata: Metadata = {
 const INDUSTRIES = [
     {
         id: 'offices',
+        img: '/images/office-floor.jpg',
+        alt: 'An open office floor with long tables and suspended lighting.',
         name: 'Offices and commercial buildings',
         who: 'Office administrators and facility managers',
         scope: 'Nightly or weekly janitorial, day porter hours, periodic floor and carpet care.',
@@ -22,6 +28,8 @@ const INDUSTRIES = [
     },
     {
         id: 'property',
+        img: '/images/apartments.jpg',
+        alt: 'A mid-rise apartment community with a pool and landscaped courtyard.',
         name: 'Property managers, apartments and HOAs',
         who: 'Property managers, apartment operators and HOA boards',
         scope: 'Common areas on a per-area schedule, unit turns, seasonal pressure washing and carpet care.',
@@ -30,6 +38,8 @@ const INDUSTRIES = [
     },
     {
         id: 'medical',
+        img: '/images/glass-corridor.jpg',
+        alt: 'A bright corridor lined with glass-walled rooms.',
         name: 'Medical and dental offices (non-clinical)',
         who: 'Practice managers',
         scope: 'Reception, waiting rooms, restrooms, staff areas and break rooms. Clinical surfaces, sharps and medical waste stay with your staff and licensed haulers.',
@@ -38,6 +48,8 @@ const INDUSTRIES = [
     },
     {
         id: 'contractors',
+        img: '/images/open-floor.jpg',
+        alt: 'A newly finished office floor with windows on two sides.',
         name: 'General contractors and tenant improvements',
         who: 'Project managers and superintendents',
         scope: 'Rough, final and touch-up cleaning priced by phase, with reach limits and haul-off agreed up front.',
@@ -46,6 +58,8 @@ const INDUSTRIES = [
     },
     {
         id: 'rentals',
+        img: '/images/rental-unit.jpg',
+        alt: 'A furnished living room with a sofa and television.',
         name: 'Short-term rental hosts',
         who: 'Hosts and rental managers',
         scope: 'Turnovers between checkout and check-in, restocking from your supply, reporting to the owner.',
@@ -62,55 +76,70 @@ export default function IndustriesPage() {
     return (
         <>
             <JsonLd data={breadcrumbLd(crumbs)} />
-            <div className="container py-10 lg:py-14">
-                <Breadcrumbs items={crumbs} />
-                <h1 className="mt-6 max-w-3xl text-4xl sm:text-5xl">Cleaning by industry</h1>
-                <p className="lede mt-5 max-w-prose">
-                    What usually goes into a scope for each type of facility, and the questions worth asking any cleaning vendor before you sign, including us.
-                </p>
-                <nav aria-label="Industries on this page" className="mt-8">
+            <PageHero
+                crumbs={crumbs}
+                kicker="Industries"
+                title="Cleaning by industry"
+                lede={<p>What usually goes into a scope for each type of facility, and the questions worth asking any cleaning vendor before you sign, including us.</p>}
+            >
+                <nav aria-label="Industries on this page">
                     <ul className="flex flex-wrap gap-2">
                         {INDUSTRIES.map((i) => (
                             <li key={i.id}>
-                                <a href={`#${i.id}`} className="inline-block rounded border border-line bg-white px-3 py-1.5 text-[15px] no-underline hover:border-pine-700">
+                                <a
+                                    href={`#${i.id}`}
+                                    className="inline-block rounded-full border border-paper/20 px-4 py-2 text-[15px] text-paper no-underline transition-colors duration-500 hover:border-copper-300 hover:bg-paper/5"
+                                >
                                     {i.name}
                                 </a>
                             </li>
                         ))}
                     </ul>
                 </nav>
-                {INDUSTRIES.map((i) => (
-                    <section key={i.id} id={i.id} aria-labelledby={`${i.id}-h`} className="mt-12 scroll-mt-24 border-t border-line pt-10">
-                        <h2 id={`${i.id}-h`} className="text-3xl">
-                            {i.name}
-                        </h2>
-                        <p className="mt-2 text-muted">For {i.who.toLowerCase()}.</p>
-                        <div className="mt-6 grid gap-10 lg:grid-cols-3">
-                            <div>
-                                <h3 className="text-lg">What usually goes in scope</h3>
-                                <p className="mt-2 leading-relaxed">{i.scope}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-lg">Questions to ask any vendor</h3>
-                                <ul className="mt-2 space-y-2">
+            </PageHero>
+            <div className="container py-12 lg:py-20">
+                {INDUSTRIES.map((i, n) => (
+                    <section
+                        key={i.id}
+                        id={i.id}
+                        aria-labelledby={`${i.id}-h`}
+                        className="grid scroll-mt-24 gap-10 border-b border-line py-16 last:border-0 lg:grid-cols-2 lg:gap-16 lg:py-24"
+                    >
+                        <ImageWipe className={`aspect-[4/3] rounded-2xl lg:sticky lg:top-28 lg:self-start ${n % 2 ? 'lg:order-2' : ''}`}>
+                            <Image src={i.img} alt={i.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+                        </ImageWipe>
+                        <div>
+                            <p className="kicker">For {i.who.toLowerCase()}</p>
+                            <SplitHeading id={`${i.id}-h`} text={i.name} className="mt-4 text-3xl leading-[1.05] sm:text-4xl lg:text-5xl" />
+                            <Reveal delay={0.1}>
+                                <h3 className="mt-10 text-lg">What usually goes in scope</h3>
+                                <p className="mt-2 text-[17px] leading-relaxed text-muted">{i.scope}</p>
+                                <h3 className="mt-10 text-lg">Questions to ask any vendor</h3>
+                                <ol className="mt-4 space-y-3">
                                     {i.ask.map((q) => (
-                                        <li key={q} className="border-l-2 border-copper-500 pl-3">{q}</li>
+                                        <li key={q} className="flex gap-4 rounded-xl border border-line bg-white p-4 text-[16px] leading-relaxed">
+                                            <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-copper-500" />
+                                            {q}
+                                        </li>
                                     ))}
-                                </ul>
-                            </div>
-                            <div>
-                                <h3 className="text-lg">Related services</h3>
-                                <ul className="mt-2 space-y-2">
+                                </ol>
+                                <h3 className="mt-10 text-lg">Related services</h3>
+                                <ul className="mt-3 flex flex-wrap gap-2">
                                     {i.services.map((slug) => {
-                                        const s = getService(slug)!;
+                                        const sv = getService(slug)!;
                                         return (
                                             <li key={slug}>
-                                                <Link href={`/services/${slug}`} className="link">{s.h1}</Link>
+                                                <Link
+                                                    href={`/services/${slug}`}
+                                                    className="inline-block rounded-full border border-pine-800/30 px-4 py-2 text-[15px] font-medium text-pine-800 no-underline transition-colors duration-500 hover:bg-pine-800 hover:text-paper"
+                                                >
+                                                    {sv.h1}
+                                                </Link>
                                             </li>
                                         );
                                     })}
                                 </ul>
-                            </div>
+                            </Reveal>
                         </div>
                     </section>
                 ))}

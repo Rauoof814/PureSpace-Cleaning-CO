@@ -4,7 +4,12 @@ import type { Metadata } from 'next';
 import { SITE, AREA_LIST } from '@/lib/config';
 import { SERVICES, getService } from '@/content/services';
 import { JsonLd, ORG_ID, areaServed, breadcrumbLd } from '@/components/JsonLd';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { PageHero } from '@/components/PageHero';
+import { Faq } from '@/components/Faq';
+import { Toc } from '@/components/Toc';
+import { SERVICE_IMAGES } from '@/content/images';
+import { Magnetic } from '@/components/motion/Magnetic';
+import { Reveal } from '@/components/motion/Reveal';
 import { TrackedLink } from '@/components/TrackedLink';
 import { CtaBand } from '@/components/CtaBand';
 
@@ -26,22 +31,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
 }
 
+const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+    const sid = id ?? slugify(title);
     return (
-        <section id={id} aria-labelledby={`${id ?? title}-h`} className="border-t border-line py-10">
-            <h2 id={`${id ?? title}-h`} className="text-2xl">
-                {title}
-            </h2>
-            <div className="mt-5">{children}</div>
+        <section id={sid} aria-labelledby={`${sid}-h`} className="scroll-mt-28 border-t border-line py-14 first:border-0 first:pt-4 lg:py-16">
+            <Reveal y={24}>
+                <h2 id={`${sid}-h`} className="text-3xl leading-[1.05] sm:text-4xl">
+                    {title}
+                </h2>
+                <div className="mt-7">{children}</div>
+            </Reveal>
         </section>
     );
 }
 
 const List = ({ items }: { items: string[] }) => (
-    <ul className="space-y-2 text-[17px]">
+    <ul className="grid gap-3 text-[17px]">
         {items.map((it) => (
-            <li key={it} className="flex gap-3">
-                <span aria-hidden className="mt-[11px] h-[2px] w-3 shrink-0 bg-copper-500" />
+            <li key={it} className="flex gap-4 rounded-xl border border-line bg-white px-5 py-4 leading-relaxed">
+                <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-copper-500" />
                 {it}
             </li>
         ))}
@@ -53,6 +63,17 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     if (!svc) notFound();
     const path = `/services/${svc.slug}`;
     const related = svc.related.map(getService).filter((s): s is NonNullable<typeof s> => Boolean(s));
+    const toc = [
+        'What’s included',
+        svc.kind === 'recurring' ? 'Frequency options' : 'Phases and scheduling',
+        'Access and coordination',
+        'How quality is checked',
+        ...(svc.checklist ? ['checklist'] : []),
+        'Not included',
+        'What affects the price',
+        'What we need for a proposal',
+        'Questions buyers ask',
+    ].map((t) => (t === 'checklist' ? { id: 'checklist', title: 'Checklist' } : { id: slugify(t), title: t }));
     const crumbs = [
         { name: 'Home', path: '/' },
         { name: 'Services', path: '/services' },
@@ -75,51 +96,64 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                         provider: { '@id': ORG_ID },
                         areaServed,
                     },
+                    {
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        mainEntity: svc.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+                    },
                 ]}
             />
-            <div className="border-b border-line">
-                <div className="container py-10 lg:py-14">
-                    <Breadcrumbs items={crumbs} />
-                    <p className="eyebrow mt-6">{svc.kind === 'recurring' ? 'Recurring cleaning' : 'One-time project'}</p>
-                    <h1 className="mt-3 max-w-3xl text-4xl sm:text-5xl">{svc.h1}</h1>
-                    <p className="lede mt-5 max-w-prose">{svc.lead}</p>
-                    <p className="mt-3 max-w-prose text-[15px] text-muted">
-                        For {svc.forWho.charAt(0).toLowerCase() + svc.forWho.slice(1)} Serving {AREA_LIST}.
-                    </p>
-                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                        <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-primary">
+            <PageHero
+                crumbs={crumbs}
+                kicker={svc.kind === 'recurring' ? 'Recurring cleaning' : 'One-time project'}
+                title={svc.h1}
+                image={SERVICE_IMAGES[svc.slug]}
+                lede={
+                    <>
+                        <p>{svc.lead}</p>
+                        <p className="mt-3 text-base text-mist">
+                            For {svc.forWho.charAt(0).toLowerCase() + svc.forWho.slice(1)} Serving {AREA_LIST}.
+                        </p>
+                    </>
+                }
+            >
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <Magnetic>
+                        <TrackedLink event="walkthrough_click" href="/booking" className="btn btn-light btn-arrow w-full sm:w-auto">
                             Request a walkthrough
                         </TrackedLink>
-                        <Link href={`/contact?service=${svc.slug}`} className="btn btn-secondary">
+                    </Magnetic>
+                    <Magnetic>
+                        <Link href={`/contact?service=${svc.slug}`} className="btn btn-ghost-light w-full sm:w-auto">
                             Send a bid request
                         </Link>
-                    </div>
+                    </Magnetic>
                 </div>
-            </div>
+            </PageHero>
 
-            <div className="container grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="container grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-20 lg:py-20">
                 <article className="min-w-0 pb-8">
                     <Section title="What’s included">
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
                             <table className="w-full min-w-[520px] border-collapse text-left text-[15px]">
                                 <caption className="sr-only">Tasks by area and when they happen</caption>
                                 <thead>
-                                    <tr className="border-b-2 border-pine-800">
-                                        <th scope="col" className="py-2 pr-4 font-semibold">Area</th>
-                                        <th scope="col" className="py-2 pr-4 font-semibold">Tasks</th>
-                                        <th scope="col" className="py-2 font-semibold">When</th>
+                                    <tr className="bg-pine-950 text-paper">
+                                        <th scope="col" className="px-5 py-3.5 font-semibold">Area</th>
+                                        <th scope="col" className="px-5 py-3.5 font-semibold">Tasks</th>
+                                        <th scope="col" className="px-5 py-3.5 font-semibold">When</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {svc.areas.map((a) => (
-                                        <tr key={a.area} className="border-b border-line align-top">
-                                            <th scope="row" className="py-3 pr-4 font-semibold">{a.area}</th>
-                                            <td className="py-3 pr-4">
+                                        <tr key={a.area} className="border-b border-line align-top transition-colors last:border-0 hover:bg-stone">
+                                            <th scope="row" className="px-5 py-4 font-semibold">{a.area}</th>
+                                            <td className="px-5 py-4">
                                                 <ul className="space-y-1">
                                                     {a.tasks.map((t) => <li key={t}>{t}</li>)}
                                                 </ul>
                                             </td>
-                                            <td className="py-3 text-muted">{a.when}</td>
+                                            <td className="px-5 py-4 text-copper-700">{a.when}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -133,9 +167,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     </Section>
 
                     <Section title="Access and coordination">
-                        <dl className="grid gap-5 sm:grid-cols-2">
+                        <dl className="grid gap-4 sm:grid-cols-2">
                             {svc.access.map((a) => (
-                                <div key={a.label}>
+                                <div key={a.label} className="rounded-2xl border border-line bg-white p-6">
                                     <dt className="font-semibold">{a.label}</dt>
                                     <dd className="mt-1 text-[15px] leading-relaxed text-muted">{a.text}</dd>
                                 </div>
@@ -150,14 +184,14 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     {svc.checklist && (
                         <Section id="checklist" title={svc.checklist.title}>
                             <p className="text-muted">{svc.checklist.intro}</p>
-                            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                            <div className="relative mt-6 grid gap-8 overflow-hidden rounded-2xl bg-pine-950 p-7 text-paper sm:grid-cols-2 lg:p-9">
                                 {svc.checklist.groups.map((g) => (
                                     <div key={g.heading}>
-                                        <h3 className="text-sm font-semibold uppercase tracking-wide text-pine-700">{g.heading}</h3>
-                                        <ul className="mt-2 space-y-1.5 text-[15px]">
+                                        <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-mist">{g.heading}</h3>
+                                        <ul className="mt-3 space-y-2 text-[15px] text-paper/85">
                                             {g.items.map((it) => (
                                                 <li key={it} className="flex gap-2">
-                                                    <span aria-hidden className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-sm border border-pine-700" />
+                                                    <span aria-hidden className="mt-[6px] h-3 w-3 shrink-0 rounded-[3px] border border-copper-300" />
                                                     {it}
                                                 </li>
                                             ))}
@@ -187,35 +221,32 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     </Section>
 
                     <Section title="Questions buyers ask">
-                        <div className="space-y-6">
-                            {svc.faqs.map((f) => (
-                                <div key={f.q}>
-                                    <h3 className="text-lg">{f.q}</h3>
-                                    <p className="mt-1.5 max-w-prose leading-relaxed text-muted">{f.a}</p>
-                                </div>
-                            ))}
-                        </div>
+                        <Faq items={svc.faqs} />
                     </Section>
                 </article>
 
-                <aside aria-label="Related services" className="pb-10 lg:pt-10">
-                    <div className="lg:sticky lg:top-24">
-                        <h2 className="text-base font-semibold">Often paired with</h2>
-                        <ul className="mt-3 divide-y divide-line border-y border-line">
-                            {related.map((r) => (
-                                <li key={r.slug}>
-                                    <Link href={`/services/${r.slug}`} className="block py-3 text-[15px] font-medium text-pine-700 hover:underline">
-                                        {r.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                        <p className="mt-6 text-[15px]">
-                            <Link href="/industries" className="link">Cleaning by industry</Link>
-                        </p>
-                        <p className="mt-2 text-[15px]">
-                            <Link href="/service-area" className="link">Service area</Link>
-                        </p>
+                <aside aria-label="Page navigation and related services" className="hidden lg:block">
+                    <div className="sticky top-28 space-y-10">
+                        <Toc items={toc} />
+                        <div>
+                            <h2 className="text-sm font-semibold text-ink">Often paired with</h2>
+                            <ul className="mt-4 space-y-2">
+                                {related.map((r) => (
+                                    <li key={r.slug}>
+                                        <Link
+                                            href={`/services/${r.slug}`}
+                                            className="block rounded-xl border border-line bg-white px-4 py-3 text-[15px] font-medium text-pine-800 no-underline transition-colors duration-500 hover:border-copper-500"
+                                        >
+                                            {r.name}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="mt-6 space-x-4 text-[15px]">
+                                <Link href="/industries" className="link">Industries</Link>
+                                <Link href="/service-area" className="link">Service area</Link>
+                            </p>
+                        </div>
                     </div>
                 </aside>
             </div>

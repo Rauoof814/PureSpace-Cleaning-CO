@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE, AREA_LIST } from '@/lib/config';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { PageHero } from '@/components/PageHero';
+import { CoverageMap } from '@/components/home/CoverageMap';
 import { JsonLd, breadcrumbLd } from '@/components/JsonLd';
 import { CtaBand } from '@/components/CtaBand';
 
@@ -19,26 +20,27 @@ export default function ServiceAreaPage() {
     return (
         <>
             <JsonLd data={breadcrumbLd(crumbs)} />
-            <div className="container py-10 lg:py-14">
-                <Breadcrumbs items={crumbs} />
-                <h1 className="mt-6 max-w-3xl text-4xl sm:text-5xl">Where we work</h1>
-                <p className="lede mt-5 max-w-prose">
-                    We clean on site for clients in {AREA_LIST}, Washington. There is no walk-in office: walkthroughs, cleaning and inspections all happen at your
-                    facility.
-                </p>
-
-                <ul className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-                    {SITE.areas.map((a) => (
-                        <li key={a} className="bg-white p-6">
-                            <span className="text-2xl font-semibold text-pine-800">{a}</span>
-                            <span className="mt-1 block text-sm text-muted">Washington</span>
-                        </li>
-                    ))}
-                </ul>
-
-                <div className="mt-14 grid gap-12 lg:grid-cols-2">
+            <PageHero
+                crumbs={crumbs}
+                kicker="Service area"
+                title="Where we work"
+                lede={
+                    <p>
+                        We clean on site for clients in {AREA_LIST}, Washington. There is no walk-in office: walkthroughs, cleaning and inspections all happen at
+                        your facility.
+                    </p>
+                }
+            />
+            <section aria-label="Service area map" className="surface-night grain overflow-hidden border-t border-paper/10">
+                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
+                <div className="container py-16 lg:py-24">
+                    <CoverageMap />
+                </div>
+            </section>
+            <div className="container py-20 lg:py-28">
+                <div className="grid gap-12 lg:grid-cols-2">
                     <section aria-labelledby="tell-us">
-                        <h2 id="tell-us" className="text-2xl">
+                        <h2 id="tell-us" className="text-3xl sm:text-4xl">
                             What to tell us about your building
                         </h2>
                         <ul className="mt-5 space-y-3 text-[17px]">
@@ -51,7 +53,7 @@ export default function ServiceAreaPage() {
                         </ul>
                     </section>
                     <section aria-labelledby="outside">
-                        <h2 id="outside" className="text-2xl">
+                        <h2 id="outside" className="text-3xl sm:text-4xl">
                             Near, but not in, these cities?
                         </h2>
                         <p className="mt-5 leading-relaxed">

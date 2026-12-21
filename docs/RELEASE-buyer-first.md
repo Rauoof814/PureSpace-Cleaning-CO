@@ -60,3 +60,10 @@ New: `/service-area`, `/services/property-common-areas`, `/services/move-out-cle
 ## Funnel stages to track separately
 
 Clicks (call, walkthrough, quote start) → inquiries (`quote_sent`, only after the server accepts) → booked walkthroughs (Cal.com) → proposals sent → recurring contracts won → monthly recurring revenue, one-off sales and profit. The Supabase `leads.status` column already supports `new → contacted → qualified → quoted → won/lost`. A button click is never a contract.
+
+## Visual redesign (2026-12-21)
+
+- New dependencies: `framer-motion` ^12.43 (already present, upgraded) and `lenis` ^1.3 (smooth scroll, off under reduced motion).
+- New photos in `public/images/`, all under the free Unsplash License; credits in `docs/photo-credits.md`. None show a client site.
+- Lead form, `/api/lead`, scope builder hand-off, `?service=` preselect and the Cal.com booking link are unchanged and were re-tested against the stub relay.
+- Checks before release: tsc, ESLint, 53 vitest tests, `next build`, axe (0 violations on 10 pages), no horizontal overflow at 390 and 1440.

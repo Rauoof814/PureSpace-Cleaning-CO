@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE, AREA_LIST } from '@/lib/config';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { PageHero } from '@/components/PageHero';
 import { JsonLd, breadcrumbLd } from '@/components/JsonLd';
 import { CtaBand } from '@/components/CtaBand';
 
@@ -19,16 +19,22 @@ export default function AboutPage() {
     return (
         <>
             <JsonLd data={breadcrumbLd(crumbs)} />
-            <div className="container max-w-4xl py-10 lg:py-14">
-                <Breadcrumbs items={crumbs} />
-                <h1 className="mt-6 text-4xl sm:text-5xl">About {SITE.name}</h1>
-                <p className="lede mt-5">
-                    We are a commercial cleaning company serving {AREA_LIST}, Washington. We clean offices, commercial buildings, property common areas and
-                    non-clinical medical and dental offices on a recurring schedule, and take on one-time projects such as construction final cleans and unit turns.
-                </p>
+            <PageHero
+                crumbs={crumbs}
+                kicker="About us"
+                title={`About ${SITE.name}`}
+                image={{ src: '/images/glass-facade.jpg', alt: 'Looking up a glass high-rise against the sky.' }}
+                lede={
+                    <p>
+                        We are a commercial cleaning company serving {AREA_LIST}, Washington. We clean offices, commercial buildings, property common areas and
+                        non-clinical medical and dental offices on a recurring schedule, and take on one-time projects such as construction final cleans and unit turns.
+                    </p>
+                }
+            />
+            <div className="container max-w-4xl py-20 lg:py-28">
 
-                <section aria-labelledby="how" className="mt-12 border-t border-line pt-10">
-                    <h2 id="how" className="text-2xl">
+                <section aria-labelledby="how" className="mt-16 border-t border-line pt-12 first-of-type:mt-0 first-of-type:border-0 first-of-type:pt-0">
+                    <h2 id="how" className="text-3xl sm:text-4xl">
                         How we work
                     </h2>
                     <ul className="mt-5 space-y-3 text-[17px]">
@@ -39,8 +45,8 @@ export default function AboutPage() {
                     </ul>
                 </section>
 
-                <section aria-labelledby="claims" className="mt-12 border-t border-line pt-10">
-                    <h2 id="claims" className="text-2xl">
+                <section aria-labelledby="claims" className="mt-16 border-t border-line pt-12 first-of-type:mt-0 first-of-type:border-0 first-of-type:pt-0">
+                    <h2 id="claims" className="text-3xl sm:text-4xl">
                         What we publish
                     </h2>
                     <p className="mt-5 max-w-prose leading-relaxed">
