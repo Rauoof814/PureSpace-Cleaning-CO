@@ -124,7 +124,8 @@ describe('POST /api/lead', () => {
         const lead = valid();
         expect(await (await send(lead)).json()).toEqual({ ok: true });
         expect(await (await send(lead)).json()).toEqual({ ok: true, duplicate: true });
-        for (let i = 0; i < 3; i++) await send(valid());
+        // The duplicate was free, so this IP has used 1 of 5; four more are accepted, the sixth is blocked.
+        for (let i = 0; i < 4; i++) expect((await send(valid())).status).toBe(200);
         expect((await send(valid())).status).toBe(429);
     });
 });
@@ -154,5 +155,26 @@ describe('lead relay hardening', () => {
         vi.stubGlobal('fetch', fetchSpy);
         await post(valid());
         expect(JSON.parse(fetchSpy.mock.calls[0][1].body).secret).toBe('s3cret');
+    });
+});
+
+describe('global cap fairness', () => {
+    it('requests blocked per-IP do not use up the shared budget', async () => {
+        vi.resetModules();
+        const { POST } = await import('../app/api/lead/route');
+        const send = (ip: string) =>
+            POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(valid()), headers: { 'cf-connecting-ip': ip } }));
+        for (let i = 0; i < 100; i++) await send('198.51.100.1'); // one noisy sender: 5 accepted, 95 blocked
+        expect((await send('198.51.100.2')).status).toBe(200); // a real buyer still gets through
+    });
+
+    it('duplicate retries do not use up the shared budget', async () => {
+        vi.resetModules();
+        const { POST } = await import('../app/api/lead/route');
+        const lead = valid();
+        for (let i = 0; i < 40; i++)
+            await POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(lead), headers: { 'cf-connecting-ip': '198.51.100.9' } }));
+        const res = await POST(new NextRequest('http://localhost/api/lead', { method: 'POST', body: JSON.stringify(valid()), headers: { 'cf-connecting-ip': '198.51.100.10' } }));
+        expect(res.status).toBe(200);
     });
 });

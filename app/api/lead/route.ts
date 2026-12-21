@@ -26,15 +26,21 @@ const MAX_PER_WINDOW = 5;
 const MAX_GLOBAL_PER_WINDOW = 30;
 let globalHits: number[] = [];
 
-function rateLimited(ip: string, now: number) {
+function ipLimited(ip: string, now: number) {
     if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] >= WINDOW_MS) hits.delete(k);
     if (seen.size > 5000) for (const [k, t] of seen) if (now - t >= WINDOW_MS) seen.delete(k);
     const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
     recent.push(now);
     hits.set(ip, recent);
+    return recent.length > MAX_PER_WINDOW;
+}
+
+/** Takes one notification slot; false once the global budget is spent. Only charged for leads about to be sent. */
+function takeNotifySlot(now: number) {
     globalHits = globalHits.filter((t) => now - t < WINDOW_MS);
+    if (globalHits.length >= MAX_GLOBAL_PER_WINDOW) return false;
     globalHits.push(now);
-    return recent.length > MAX_PER_WINDOW || globalHits.length > MAX_GLOBAL_PER_WINDOW;
+    return true;
 }
 
 async function relay(lead: Lead): Promise<boolean> {
@@ -91,18 +97,20 @@ export async function POST(req: NextRequest) {
     // Honeypot filled: pretend success so bots learn nothing, but deliver nothing.
     if (lead.website) return NextResponse.json({ ok: true });
 
-    if (rateLimited(ip, now)) {
-        return NextResponse.json(
-            { ok: false, error: 'Too many requests from this connection. Please call or email us instead.' },
-            { status: 429 },
-        );
-    }
-
-    // Same request id within 10 minutes = a double click or retry that already went through.
+    // Same request id within 10 minutes = a double click or retry that already went through. Costs no budget.
     const prev = seen.get(lead.requestId);
     if (prev && now - prev < WINDOW_MS) return NextResponse.json({ ok: true, duplicate: true });
 
-    const [relayed, stored] = await Promise.all([relay(lead), store(lead).catch(() => false)]);
+    const tooMany = NextResponse.json(
+        { ok: false, error: 'Too many requests right now. Please call or email us instead.' },
+        { status: 429 },
+    );
+    if (ipLimited(ip, now)) return tooMany;
+
+    // Over the global notification cap, the lead is still stored if a database is configured.
+    const notify = takeNotifySlot(now);
+    const [relayed, stored] = await Promise.all([notify ? relay(lead) : Promise.resolve(false), store(lead).catch(() => false)]);
+    if (!notify && !stored) return tooMany;
     if (!relayed && !stored) {
         console.error('[lead] delivery failed', lead.requestId);
         return NextResponse.json(
