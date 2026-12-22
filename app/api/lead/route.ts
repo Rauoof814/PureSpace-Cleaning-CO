@@ -57,17 +57,17 @@ async function relay(lead: Lead): Promise<boolean> {
             headers: { 'Content-Type': 'application/json' },
             cache: 'no-store',
             body: JSON.stringify({
-                type: 'lead',
+                // Same flat "contact" shape the pre-2026 site sent: the Apps Script email template reads these
+                // top-level fields, and a nested-only payload arrived as an empty email.
+                type: 'contact',
                 submittedAt: new Date().toISOString(),
-                // name/email/phone/message kept at top level for the existing Apps Script template.
-                payload: {
-                    name: lead.name,
-                    email: lead.email,
-                    phone: lead.phone,
-                    company: lead.company,
-                    message: leadSummary(lead),
-                    fields: lead,
-                },
+                name: lead.name,
+                email: lead.email ?? '',
+                company: lead.company ?? '',
+                phone: lead.phone ?? '',
+                service: lead.service,
+                message: leadSummary(lead),
+                payload: { ...lead, message: leadSummary(lead) },
                 notify: notifyTo(),
                 // Verified in the Apps Script doPost once the owner sets the same Script Property.
                 ...(process.env.LEAD_RELAY_SECRET ? { secret: process.env.LEAD_RELAY_SECRET } : {}),
