@@ -55,10 +55,9 @@ export default function BookingPage() {
             <div className="bg-stone">
                 <div className="container grid gap-12 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-28">
                     <div>
-                        <p className="kicker">How booking works</p>
                         <Stagger as="ol" className="mt-8 space-y-4">
                             {notes.map((n, i) => (
-                                <RevealItem as="li" key={n} className="flex gap-5 rounded-2xl border border-line bg-paper p-6">
+                                <RevealItem as="li" key={n} className="flex gap-5 rounded-md border border-line bg-paper p-6">
                                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pine-800 font-semibold text-paper">{i + 1}</span>
                                     <span className="pt-1.5 text-[17px] leading-relaxed">{n}</span>
                                 </RevealItem>
@@ -72,7 +71,7 @@ export default function BookingPage() {
                             during office hours and we’ll arrange one.
                         </p>
                     </div>
-                    <Reveal delay={0.1} className="rounded-2xl border border-line bg-paper p-4 shadow-[0_30px_80px_-40px_rgba(6,18,14,.45)] sm:p-6">
+                    <Reveal delay={0.1} className="rounded-md border border-line bg-paper p-4 shadow-[0_30px_80px_-40px_rgba(6,18,14,.45)] sm:p-6">
                         <CalendarEmbed url={SITE.booking.url} />
                     </Reveal>
                 </div>

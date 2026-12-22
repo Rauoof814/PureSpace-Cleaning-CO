@@ -26,7 +26,7 @@ export function Standards({ heading }: { heading: React.ReactNode }) {
         <div className="container py-24 lg:py-36">
             {heading}
             <div className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-                <Stagger as="ul" className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+                <Stagger as="ul" className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
                     {ITEMS.map((it) => (
                         <RevealItem as="li" key={it.title} className="group relative bg-paper p-7 transition-colors duration-500 hover:bg-white lg:p-8">
                             <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-copper-500 transition-transform duration-700 ease-expo group-hover:scale-x-100" />
@@ -39,14 +39,13 @@ export function Standards({ heading }: { heading: React.ReactNode }) {
                     ))}
                 </Stagger>
 
-                <Reveal delay={0.15} className="relative overflow-hidden rounded-2xl bg-pine-950 p-7 text-paper lg:p-9">
-                    <div aria-hidden className="bg-blueprint absolute inset-0 opacity-70" />
+                <Reveal delay={0.15} className="relative overflow-hidden rounded-md bg-pine-950 p-7 text-paper lg:p-9">
                     <div className="relative">
                         <p className="text-sm text-copper-300">Template excerpt, not a completed client inspection</p>
                         <h3 className="mt-3 text-2xl text-paper">{OFFICE_CHECKLIST.title}</h3>
                         {OFFICE_CHECKLIST.groups.slice(0, 2).map((g) => (
                             <div key={g.heading} className="mt-7">
-                                <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-mist">{g.heading}</h4>
+                                <h4 className="text-sm font-medium text-mist">{g.heading}</h4>
                                 <ul className="mt-3 space-y-2.5 text-[15px]">
                                     {g.items.map((item) => (
                                         <li key={item} className="flex gap-3 text-paper/85">

@@ -134,7 +134,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <div className="container grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-20 lg:py-20">
                 <article className="min-w-0 pb-8">
                     <Section title="What’s included">
-                        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+                        <div className="overflow-x-auto rounded-md border border-line bg-white">
                             <table className="w-full min-w-[520px] border-collapse text-left text-[15px]">
                                 <caption className="sr-only">Tasks by area and when they happen</caption>
                                 <thead>
@@ -169,7 +169,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     <Section title="Access and coordination">
                         <dl className="grid gap-4 sm:grid-cols-2">
                             {svc.access.map((a) => (
-                                <div key={a.label} className="rounded-2xl border border-line bg-white p-6">
+                                <div key={a.label} className="rounded-md border border-line bg-white p-6">
                                     <dt className="font-semibold">{a.label}</dt>
                                     <dd className="mt-1 text-[15px] leading-relaxed text-muted">{a.text}</dd>
                                 </div>
@@ -184,10 +184,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     {svc.checklist && (
                         <Section id="checklist" title={svc.checklist.title}>
                             <p className="text-muted">{svc.checklist.intro}</p>
-                            <div className="relative mt-6 grid gap-8 overflow-hidden rounded-2xl bg-pine-950 p-7 text-paper sm:grid-cols-2 lg:p-9">
+                            <div className="relative mt-6 grid gap-8 overflow-hidden rounded-md bg-pine-950 p-7 text-paper sm:grid-cols-2 lg:p-9">
                                 {svc.checklist.groups.map((g) => (
                                     <div key={g.heading}>
-                                        <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-mist">{g.heading}</h3>
+                                        <h3 className="text-sm font-medium text-mist">{g.heading}</h3>
                                         <ul className="mt-3 space-y-2 text-[15px] text-paper/85">
                                             {g.items.map((it) => (
                                                 <li key={it} className="flex gap-2">

@@ -34,15 +34,14 @@ export default function ContactPage() {
             />
             <div className="bg-stone">
                 <div className="container grid gap-8 pb-24 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
-                    <Reveal className="-mt-10 rounded-2xl border border-line bg-paper p-6 shadow-[0_30px_80px_-40px_rgba(6,18,14,.45)] sm:p-10 lg:-mt-16">
+                    <Reveal className="-mt-10 rounded-md border border-line bg-paper p-6 shadow-[0_30px_80px_-40px_rgba(6,18,14,.45)] sm:p-10 lg:-mt-16">
                         <div id="request" className="scroll-mt-28">
                             <LeadForm />
                         </div>
                     </Reveal>
 
                     <aside aria-label="Other ways to reach us" className="lg:-mt-16">
-                        <Reveal delay={0.1} className="surface-night overflow-hidden rounded-2xl p-7 lg:sticky lg:top-28">
-                            <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
+                        <Reveal delay={0.1} className="surface-night overflow-hidden rounded-md p-7 lg:sticky lg:top-28">
                             <h2 className="text-lg text-paper">Call or email</h2>
                             <p className="mt-3">
                                 <TrackedLink event="call_click" href={SITE.telHref} className="text-2xl font-semibold text-paper no-underline hover:text-copper-300">

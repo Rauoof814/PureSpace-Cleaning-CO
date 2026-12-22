@@ -11,12 +11,12 @@ const ratio = (a: string, b: string) => {
 };
 
 const PAIRS: [string, string, string][] = [
-    ['ink on paper', '#14211d', '#faf7f2'],
-    ['muted on paper', '#4a5a55', '#faf7f2'],
-    ['muted on stone', '#4a5a55', '#f1ece3'],
-    ['copper-700 eyebrow on paper', '#8f4d28', '#faf7f2'],
-    ['pine-700 link on paper', '#1f4d42', '#faf7f2'],
-    ['paper on pine-800 button', '#faf7f2', '#163a32'],
+    ['ink on paper', '#14211d', '#f6f6f3'],
+    ['muted on paper', '#4a5a55', '#f6f6f3'],
+    ['muted on stone', '#4a5a55', '#ebebe5'],
+    ['copper-700 eyebrow on paper', '#8f4d28', '#f6f6f3'],
+    ['pine-700 link on paper', '#1f4d42', '#f6f6f3'],
+    ['paper on pine-800 button', '#f6f6f3', '#163a32'],
     ['pine-200 on pine-900 band', '#cfe0d9', '#0f2a24'],
     ['pine-200 on pine-950 footer', '#cfe0d9', '#0b1f1a'],
     ['error red on white', '#a3261b', '#ffffff'],

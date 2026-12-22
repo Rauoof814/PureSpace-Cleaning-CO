@@ -60,7 +60,6 @@ export function HeroNight() {
             </motion.div>
             <div aria-hidden className="absolute inset-0 -z-30 bg-night" />
             <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full bg-night/50 lg:w-3/5" />
-            <div aria-hidden className="bg-blueprint absolute inset-0 -z-10 opacity-60" />
 
             <motion.div style={{ opacity: fade }} className="container flex flex-1 flex-col justify-center pb-12 pt-14 lg:pt-8">
                 <p className="kicker kicker-light hero-in" style={{ animationDelay: '0.05s' }}>
@@ -107,7 +106,7 @@ export function HeroNight() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.9, ease: EASE, delay: 0.9 + i * 0.1 }}
                         >
-                            <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-copper-300">{f.k}</dt>
+                            <dt className="text-sm font-medium text-copper-300">{f.k}</dt>
                             <dd className="mt-1 text-[15px] text-paper sm:text-base">{f.v}</dd>
                         </motion.div>
                     ))}

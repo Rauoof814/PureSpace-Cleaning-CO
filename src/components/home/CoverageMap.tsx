@@ -29,7 +29,7 @@ export function CoverageMap() {
                 {/* Water: Puget Sound to the west, Lake Washington between Seattle and Bellevue */}
                 <path aria-hidden d="M0 0 H150 C 170 90, 130 160, 165 240 C 190 300, 120 360, 140 440 C 150 480, 110 500, 100 520 H0 Z" fill="rgba(169,189,179,.08)" />
                 <path aria-hidden d="M318 40 C 340 80, 345 150, 330 215 C 322 240, 300 240, 302 205 C 306 150, 300 90, 318 40 Z" fill="rgba(169,189,179,.08)" />
-                <g aria-hidden fill="none" stroke="rgba(250,247,242,.14)" strokeWidth="1">
+                <g aria-hidden fill="none" stroke="rgba(246,246,243,.14)" strokeWidth="1">
                     {ROUTES.map((d) => (
                         <path key={d + 'b'} d={d} />
                     ))}
@@ -61,14 +61,14 @@ export function CoverageMap() {
                         >
                             <circle cx={c.x} cy={c.y} r="34" fill="transparent" />
                             {on && <circle cx={c.x} cy={c.y} r="10" className="map-pulse" fill="none" stroke="#e0a27c" strokeWidth="1.5" />}
-                            <circle className="ring" cx={c.x} cy={c.y} r="11" fill="#06120e" stroke={on ? '#e0a27c' : 'rgba(250,247,242,.5)'} strokeWidth="2" />
-                            <circle cx={c.x} cy={c.y} r="4.5" fill={on ? '#e0a27c' : '#faf7f2'} />
+                            <circle className="ring" cx={c.x} cy={c.y} r="11" fill="#06120e" stroke={on ? '#e0a27c' : 'rgba(246,246,243,.5)'} strokeWidth="2" />
+                            <circle cx={c.x} cy={c.y} r="4.5" fill={on ? '#e0a27c' : '#f6f6f3'} />
                             <text
                                 x={c.x + c.lx}
                                 y={c.y + 6}
                                 textAnchor={c.anchor}
-                                fill={on ? '#faf7f2' : 'rgba(250,247,242,.7)'}
-                                style={{ fontSize: 22, fontWeight: 600, fontStretch: '115%' }}
+                                fill={on ? '#f6f6f3' : 'rgba(246,246,243,.7)'}
+                                style={{ fontSize: 22, fontWeight: 600, fontStretch: '112%' }}
                             >
                                 {c.name}
                             </text>
@@ -77,9 +77,9 @@ export function CoverageMap() {
                 })}
             </motion.svg>
 
-            <div aria-live="polite" className="rounded-2xl border border-paper/10 bg-paper/[0.04] p-7 backdrop-blur lg:p-9">
+            <div aria-live="polite" className="rounded-md border border-paper/10 bg-paper/[0.04] p-7 backdrop-blur lg:p-9">
                 <p className="text-sm text-copper-300">{city.link}</p>
-                <p className="mt-2 text-4xl font-semibold text-paper" style={{ fontStretch: '118%' }}>
+                <p className="mt-2 text-4xl font-light text-paper" style={{ fontStretch: '112%' }}>
                     {city.name}, WA
                 </p>
                 <p className="mt-4 leading-relaxed text-paper/75">

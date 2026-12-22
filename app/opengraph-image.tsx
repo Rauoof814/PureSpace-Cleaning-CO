@@ -9,7 +9,7 @@ export const contentType = 'image/png';
 export default function OgImage() {
     return new ImageResponse(
         (
-            <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#0f2a24', color: '#faf7f2', padding: 72 }}>
+            <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#0f2a24', color: '#f6f6f3', padding: 72 }}>
                 <div style={{ fontSize: 30, color: '#e0a27c', letterSpacing: 2 }}>{SITE.name.toUpperCase()}</div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.08 }}>Commercial cleaning for Seattle-area offices and buildings.</div>
