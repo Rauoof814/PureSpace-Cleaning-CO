@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/privacy-policy' },
 };
 
-const UPDATED = 'December 20, 2026';
+const UPDATED = 'December 21, 2026';
 
 export default function PrivacyPolicyPage() {
     return (
@@ -38,15 +38,15 @@ export default function PrivacyPolicyPage() {
                     <section>
                         <h2>Who handles it</h2>
                         <p>
-                            Requests are delivered to our inbox through Google services and may be stored in our lead database. The website is hosted by Vercel
-                            behind Cloudflare. We don’t sell personal information or share it for advertising.
+                            Requests are delivered to our inbox through Google services and may be stored in our lead database. The website is hosted on
+                            Cloudflare. We don’t sell personal information or share it for advertising.
                         </p>
                     </section>
                     <section>
                         <h2>Measurement</h2>
                         <p>
-                            If we measure how the website is used, we record only events such as “call button clicked” or “request sent”, with the page and
-                            service involved. We don’t record names, contact details, addresses or what you type in the form.
+                            We use Cloudflare Web Analytics to count page views and measure page speed. It sets no cookies and doesn’t track you across
+                            other sites. We don’t record names, contact details, addresses or what you type in the form.
                         </p>
                     </section>
                     <section>

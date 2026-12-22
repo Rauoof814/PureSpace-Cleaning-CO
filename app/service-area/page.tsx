@@ -32,7 +32,6 @@ export default function ServiceAreaPage() {
                 }
             />
             <section aria-label="Service area map" className="surface-night grain overflow-hidden border-t border-paper/10">
-                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
                 <div className="container py-16 lg:py-24">
                     <CoverageMap />
                 </div>

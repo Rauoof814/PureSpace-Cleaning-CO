@@ -16,9 +16,7 @@ export function CtaBand({ title = 'Get the scope and price in writing' }: { titl
                 </Parallax>
             </div>
             <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full bg-night/60 lg:w-2/3" />
-            <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
             <div className="container py-28 lg:py-40">
-                <p className="kicker kicker-light">Start with a walkthrough</p>
                 <SplitHeading id="cta" text={title} className="mt-6 max-w-[18ch] text-5xl leading-[1] text-paper sm:text-6xl lg:text-[5.4rem]" />
                 <Reveal delay={0.2} y={20}>
                     <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/80 sm:text-xl">

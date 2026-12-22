@@ -12,12 +12,12 @@
         font-feature-settings: 'ss01';
     }
     h1, h2, h3 {
-        @apply font-semibold text-ink;
-        letter-spacing: -0.025em;
+        @apply text-ink;
         text-wrap: balance;
     }
-    /* Expanded width for display headings: wide, architectural, unmistakable. */
-    h1, h2 { font-stretch: 118%; font-variation-settings: 'wdth' 118; }
+    /* Display type: light and slightly extended, the way architectural signage is set. */
+    h1, h2 { font-weight: 300; letter-spacing: -0.035em; font-stretch: 112%; font-variation-settings: 'wdth' 112; }
+    h3 { font-weight: 500; letter-spacing: -0.015em; }
     p { text-wrap: pretty; }
     a { @apply underline-offset-4; }
     :focus-visible {
@@ -30,7 +30,7 @@
 
 @layer components {
     .btn {
-        @apply relative isolate inline-flex min-h-[48px] items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 text-[15px] font-semibold no-underline transition-colors duration-500 ease-expo;
+        @apply relative isolate inline-flex min-h-[50px] items-center justify-center gap-2 overflow-hidden rounded-[3px] px-6 py-3 text-[15px] font-medium tracking-[-0.005em] no-underline transition-colors duration-500 ease-expo;
     }
     /* Copper fill that slides up from the bottom on hover. */
     .btn::before {
@@ -45,13 +45,12 @@
     .btn-light { @apply bg-paper text-night; }
     .btn-light::before { background: #e0a27c; }
     .btn-ghost-light { @apply border border-paper/40 text-paper backdrop-blur-sm hover:text-night; }
-    .btn-ghost-light::before { background: #faf7f2; }
+    .btn-ghost-light::before { background: #f6f6f3; }
     .btn-arrow::after { content: ''; width: .5rem; height: .5rem; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); transition: transform .5s cubic-bezier(.16,1,.3,1); margin-left: .15rem; }
     .btn-arrow:hover::after { transform: translateX(4px) rotate(45deg); }
 
-    .eyebrow { @apply text-[13px] font-semibold uppercase tracking-[0.16em] text-copper-700; }
-    .kicker { @apply inline-flex items-center gap-3 text-sm font-medium text-copper-700; }
-    .kicker::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; }
+    .eyebrow { @apply text-sm font-medium text-copper-700; }
+    .kicker { @apply inline-block text-[15px] font-medium text-copper-700; }
     .kicker-light { @apply text-copper-300; }
     .lede { @apply text-lg leading-relaxed text-muted; }
     /* Underline that draws in from the left on hover. */
@@ -65,7 +64,7 @@
     .field-label { @apply block text-[15px] font-semibold text-ink; }
     .field-hint { @apply mt-1 text-sm text-muted; }
     .field {
-        @apply mt-1.5 block w-full rounded-lg border border-[#8c8273] bg-white px-3.5 py-3 text-base text-ink transition-shadow duration-300 placeholder:text-[#6b6b66];
+        @apply mt-1.5 block w-full rounded-[3px] border border-[#8c8273] bg-white px-3.5 py-3 text-base text-ink transition-shadow duration-300 placeholder:text-[#6b6b66];
     }
     .field:focus { box-shadow: 0 0 0 4px rgba(176,100,58,.18); border-color: #8f4d28; outline: none; }
     .field[aria-invalid='true'] { @apply border-[#a3261b] ring-1 ring-[#a3261b]; }
@@ -74,17 +73,10 @@
 
     /* Dark surfaces: blueprint grid and a fine film grain. */
     .surface-night { @apply relative isolate bg-night text-paper; }
-    .bg-blueprint {
-        background-image:
-            linear-gradient(rgba(169,189,179,.07) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(169,189,179,.07) 1px, transparent 1px);
-        background-size: 72px 72px;
-    }
     .grain::after {
         content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
-    .text-outline { color: transparent; -webkit-text-stroke: 1px rgba(250,247,242,.28); }
 }
 
 /* Hero headline words rise from a mask as soon as the HTML arrives (no JS needed). */
@@ -120,20 +112,20 @@
 .fp-chip:has(input:checked) { @apply border-copper-300 bg-copper-300 text-pine-950; }
 .fp-chip:has(input:focus-visible) { outline: 2px solid #e0a27c; outline-offset: 2px; }
 .fp-room { cursor: pointer; outline: none; }
-.fp-room rect { fill: transparent; stroke: rgba(250,247,242,.55); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1;
+.fp-room rect { fill: transparent; stroke: rgba(246,246,243,.55); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1;
     animation: plan-draw 1.1s cubic-bezier(.6,0,.2,1) forwards; animation-delay: calc(var(--i) * 140ms + 150ms);
     transition: fill .25s ease, stroke .25s ease; }
-.fp-room text { fill: rgba(250,247,242,.7); font-size: 14px; font-weight: 600; opacity: 0; animation: fp-fade .5s ease forwards; animation-delay: calc(var(--i) * 140ms + 700ms); pointer-events: none; transition: fill .25s ease; }
+.fp-room text { fill: rgba(246,246,243,.7); font-size: 14px; font-weight: 600; opacity: 0; animation: fp-fade .5s ease forwards; animation-delay: calc(var(--i) * 140ms + 700ms); pointer-events: none; transition: fill .25s ease; }
 .fp-room[data-active='true'] rect { fill: rgba(224,162,124,.16); stroke: #e0a27c; }
-.fp-room[data-active='true'] text { fill: #faf7f2; }
-.fp-room:focus-visible rect { stroke: #faf7f2; stroke-width: 4; }
-.fp-furniture { fill: none; stroke: rgba(250,247,242,.22); stroke-width: 1.5; opacity: 0; animation: fp-fade .8s ease 1.2s forwards; pointer-events: none; }
+.fp-room[data-active='true'] text { fill: #f6f6f3; }
+.fp-room:focus-visible rect { stroke: #f6f6f3; stroke-width: 4; }
+.fp-furniture { fill: none; stroke: rgba(246,246,243,.22); stroke-width: 1.5; opacity: 0; animation: fp-fade .8s ease 1.2s forwards; pointer-events: none; }
 .fp-route { fill: none; stroke: #e0a27c; stroke-width: 2; stroke-dasharray: .006 .01; opacity: 0;
     animation: fp-fade .6s ease 1.4s forwards, fp-march 30s linear 1.4s infinite; pointer-events: none; }
 .fp-touch { cursor: pointer; outline: none; }
 .fp-touch circle { fill: #b0643a; stroke: #0f2a24; stroke-width: 2; opacity: 0; animation: fp-fade .4s ease 1.6s forwards; transition: fill .2s ease; }
-.fp-touch[data-active='true'] circle, .fp-touch:hover circle { fill: #faf7f2; }
-.fp-touch:focus-visible circle { stroke: #faf7f2; stroke-width: 3; }
+.fp-touch[data-active='true'] circle, .fp-touch:hover circle { fill: #f6f6f3; }
+.fp-touch:focus-visible circle { stroke: #f6f6f3; stroke-width: 3; }
 @media (max-width: 639px) { .fp-room text { font-size: 21px; } }
 @keyframes fp-fade { to { opacity: 1; } }
 @keyframes fp-march { to { stroke-dashoffset: -1; } }

@@ -30,7 +30,7 @@ export function ServiceIndex({ items }: { items: Item[] }) {
                 {items.map((s) => (
                     <li key={s.slug} className="border-b border-line" onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(s.slug)}>
                         <Link href={`/services/${s.slug}`} className="group grid gap-3 py-8 no-underline lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-10 lg:py-10">
-                            <h3 className="text-3xl text-ink transition-[color,transform] duration-700 ease-expo group-hover:translate-x-4 group-hover:text-copper-700 sm:text-4xl" style={{ fontStretch: '118%' }}>
+                            <h3 className="text-3xl text-ink transition-[color,transform] duration-700 ease-expo group-hover:translate-x-4 group-hover:text-copper-700 sm:text-4xl" style={{ fontStretch: '112%' }}>
                                 {s.h1}
                             </h3>
                             <p className="max-w-md leading-relaxed text-muted">{s.lead}</p>

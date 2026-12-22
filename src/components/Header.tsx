@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import { Logo } from './Logo';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
@@ -60,27 +60,21 @@ export function Header() {
                 Skip to content
             </a>
             <div className="container flex h-16 items-center justify-between gap-3 lg:h-[76px]">
-                <Link href="/" className="group flex min-w-0 items-center gap-3 no-underline" aria-label={`${SITE.name} home`}>
-                    <Image src="/brand/mark-96.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-md ring-1 ring-paper/15 transition-transform duration-500 ease-expo group-hover:rotate-[-6deg]" priority />
-                    <span className="min-w-0 leading-tight">
-                        <span className="block whitespace-nowrap text-[15px] font-semibold tracking-tight text-paper sm:text-base" style={{ fontStretch: '115%' }}>
-                            PureSpace<span className="hidden min-[420px]:inline"> Cleaning Co.</span>
-                        </span>
-                        <span className="hidden whitespace-nowrap text-xs text-mist sm:block">Commercial cleaning, Puget Sound</span>
-                    </span>
+                <Link href="/" className="flex min-w-0 items-center text-paper no-underline" aria-label={`${SITE.name} home`}>
+                    <Logo />
                 </Link>
 
                 <nav aria-label="Main" className="hidden xl:block">
-                    <ul className="flex items-center gap-1 rounded-full border border-paper/10 bg-paper/[0.04] p-1">
+                    <ul className="flex items-center gap-1">
                         {NAV.map((item) => (
                             <li key={item.href} className="relative">
                                 {isActive(item.href) && (
-                                    <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-paper/10" transition={{ duration: 0.5, ease: EASE }} />
+                                    <motion.span layoutId="nav-pill" className="absolute inset-x-4 bottom-0.5 h-px bg-copper-300" transition={{ duration: 0.5, ease: EASE }} />
                                 )}
                                 <Link
                                     href={item.href}
                                     aria-current={isActive(item.href) ? 'page' : undefined}
-                                    className="relative block whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium text-paper/80 no-underline transition-colors hover:text-paper aria-[current=page]:text-paper"
+                                    className="relative block whitespace-nowrap px-4 py-2 text-[15px] text-paper/75 no-underline transition-colors hover:text-paper aria-[current=page]:text-paper"
                                 >
                                     {item.label}
                                 </Link>
@@ -120,7 +114,7 @@ export function Header() {
                     <motion.nav
                         id={menuId}
                         aria-label="Main"
-                        className="surface-night bg-blueprint absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto lg:h-[calc(100dvh-76px)] xl:hidden"
+                        className="surface-night absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto lg:h-[calc(100dvh-76px)] xl:hidden"
                         initial={{ clipPath: 'inset(0 0 100% 0)' }}
                         animate={{ clipPath: 'inset(0 0 0% 0)' }}
                         exit={{ clipPath: 'inset(0 0 100% 0)' }}
@@ -132,8 +126,8 @@ export function Header() {
                                     <Link
                                         href={item.href}
                                         aria-current={isActive(item.href) ? 'page' : undefined}
-                                        className="flex items-baseline gap-4 border-b border-paper/10 py-4 text-4xl font-semibold text-paper no-underline aria-[current=page]:text-copper-300 sm:text-5xl"
-                                        style={{ fontStretch: '118%' }}
+                                        className="flex items-baseline gap-4 border-b border-paper/10 py-4 text-4xl font-light text-paper no-underline aria-[current=page]:text-copper-300 sm:text-5xl"
+                                        style={{ fontStretch: '112%' }}
                                     >
                                         {item.label}
                                     </Link>

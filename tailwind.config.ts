@@ -10,9 +10,9 @@ const config: Config = {
             colors: {
                 ink: '#14211d',
                 muted: '#4a5a55',
-                paper: '#faf7f2',
-                stone: '#f1ece3',
-                line: '#ddd5c7',
+                paper: '#f6f6f3',
+                stone: '#ebebe5',
+                line: '#d6d7cf',
                 night: '#06120e',
                 mist: '#a9bdb3',
                 pine: { 950: '#0b1f1a', 900: '#0f2a24', 800: '#163a32', 700: '#1f4d42', 600: '#2c6556', 200: '#cfe0d9' },

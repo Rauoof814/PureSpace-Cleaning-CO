@@ -105,7 +105,7 @@ export default function IndustriesPage() {
                         aria-labelledby={`${i.id}-h`}
                         className="grid scroll-mt-24 gap-10 border-b border-line py-16 last:border-0 lg:grid-cols-2 lg:gap-16 lg:py-24"
                     >
-                        <ImageWipe className={`aspect-[4/3] rounded-2xl lg:sticky lg:top-28 lg:self-start ${n % 2 ? 'lg:order-2' : ''}`}>
+                        <ImageWipe className={`aspect-[4/3] rounded-md lg:sticky lg:top-28 lg:self-start ${n % 2 ? 'lg:order-2' : ''}`}>
                             <Image src={i.img} alt={i.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
                         </ImageWipe>
                         <div>

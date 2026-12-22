@@ -23,15 +23,15 @@ export function ProcessScroll({ steps, heading }: { steps: Step[]; heading: Reac
                     <li key={s.title} className="relative grid grid-cols-[56px_minmax(0,1fr)] gap-6 pb-16 last:pb-0 lg:pb-24">
                         <motion.span
                             className="relative z-10 grid h-14 w-14 place-items-center rounded-full border border-copper-500 text-lg font-semibold"
-                            initial={{ backgroundColor: '#faf7f2', color: '#8f4d28' }}
-                            whileInView={{ backgroundColor: '#8f4d28', color: '#faf7f2' }}
+                            initial={{ backgroundColor: '#f6f6f3', color: '#8f4d28' }}
+                            whileInView={{ backgroundColor: '#8f4d28', color: '#f6f6f3' }}
                             viewport={{ margin: '-40% 0px -50% 0px' }}
                             transition={{ duration: 0.5, ease: EASE }}
                         >
                             {i + 1}
                         </motion.span>
                         <div className="pt-2">
-                            <h3 className="text-2xl sm:text-3xl" style={{ fontStretch: '115%' }}>
+                            <h3 className="text-2xl sm:text-3xl" style={{ fontStretch: '112%' }}>
                                 {s.title}
                             </h3>
                             <p className="mt-3 max-w-lg text-lg leading-relaxed text-muted">{s.text}</p>

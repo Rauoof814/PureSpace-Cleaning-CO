@@ -69,8 +69,8 @@ const faqLd = {
 
 function PathList({ title, text, items }: { title: string; text: string; items: { slug: string; name: string }[] }) {
     return (
-        <Reveal className="rounded-2xl border border-line bg-white p-7 lg:p-10">
-            <h3 className="text-2xl sm:text-3xl" style={{ fontStretch: '115%' }}>
+        <Reveal className="rounded-md border border-line bg-white p-7 lg:p-10">
+            <h3 className="text-2xl sm:text-3xl" style={{ fontStretch: '112%' }}>
                 {title}
             </h3>
             <p className="mt-3 max-w-md leading-relaxed text-muted">{text}</p>
@@ -80,9 +80,7 @@ function PathList({ title, text, items }: { title: string; text: string; items: 
                         <Link href={`/services/${s.slug}`} className="group relative flex items-center justify-between gap-4 overflow-hidden py-4 text-[17px] font-medium text-ink no-underline">
                             <span aria-hidden className="absolute inset-0 -z-0 origin-bottom scale-y-0 bg-stone transition-transform duration-500 ease-expo group-hover:scale-y-100" />
                             <span className="relative transition-transform duration-500 ease-expo group-hover:translate-x-3">{s.name}</span>
-                            <span aria-hidden className="relative mr-3 text-copper-500 transition-transform duration-500 ease-expo group-hover:translate-x-1">
-                                →
-                            </span>
+                            <span aria-hidden className="relative mr-3 h-px w-5 bg-copper-500 transition-[width] duration-500 ease-expo group-hover:w-9" />
                         </Link>
                     </li>
                 ))}
@@ -102,7 +100,7 @@ export default function Home() {
             <div aria-hidden className="overflow-hidden border-y border-paper/10 bg-night py-5 text-paper">
                 <div className="marquee">
                     {[...ticker, ...ticker].map((t, i) => (
-                        <span key={i} className="flex items-center whitespace-nowrap px-6 text-lg font-medium text-paper/70" style={{ fontStretch: '115%' }}>
+                        <span key={i} className="flex items-center whitespace-nowrap px-6 text-lg font-medium text-paper/70" style={{ fontStretch: '112%' }}>
                             {t}
                             <span className="ml-12 inline-block h-1.5 w-1.5 rotate-45 bg-copper-300" />
                         </span>
@@ -115,7 +113,6 @@ export default function Home() {
                 <div className="container py-24 lg:py-36">
                     <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
                         <div>
-                            <p className="kicker">Two ways to work with us</p>
                             <SplitHeading id="paths" text="A standing contract, or a single job done right." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
                         </div>
                         <Reveal delay={0.15}>
@@ -134,11 +131,9 @@ export default function Home() {
 
             {/* Sectors */}
             <section aria-label="Buildings we clean" className="surface-night grain">
-                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10 opacity-60" />
                 <SectorRail
                     heading={
                         <div className="max-w-2xl">
-                            <p className="kicker kicker-light">Buildings we clean</p>
                             <h2 className="mt-5 text-4xl leading-[1.02] text-paper sm:text-5xl lg:text-6xl">Scoped to the building you manage.</h2>
                         </div>
                     }
@@ -151,7 +146,6 @@ export default function Home() {
                     steps={STEPS}
                     heading={
                         <>
-                            <p className="kicker">How it works</p>
                             <SplitHeading id="process" text="From walkthrough to quality checks." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
                             <Reveal delay={0.15}>
                                 <p className="lede mt-6 max-w-md">Four steps, the same for a 3,000 square foot suite or a full building. Cleaning starts after you approve the written scope.</p>
@@ -163,10 +157,8 @@ export default function Home() {
 
             {/* Floor plan */}
             <section aria-labelledby="plan" className="surface-night grain overflow-hidden">
-                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
                 <div className="container grid gap-12 py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:py-36">
                     <div>
-                        <p className="kicker kicker-light">Explore a sample office</p>
                         <SplitHeading id="plan" text="Every room. Every frequency. In writing." className="mt-5 text-4xl leading-[1.02] text-paper sm:text-5xl lg:text-6xl" />
                         <Reveal delay={0.15}>
                             <p className="mt-6 max-w-md text-lg leading-relaxed text-paper/75">
@@ -188,7 +180,6 @@ export default function Home() {
             {/* Example scope */}
             <section id="scope" aria-labelledby="scope-h" className="scroll-mt-20 bg-stone">
                 <div className="container py-24 lg:py-36">
-                    <p className="kicker">Example scope</p>
                     <SplitHeading id="scope-h" text="See what gets cleaned, and when." className="mt-5 max-w-3xl text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
                     <Reveal delay={0.15}>
                         <p className="lede mt-6 max-w-2xl">
@@ -207,7 +198,6 @@ export default function Home() {
                     heading={
                         <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
                             <div>
-                                <p className="kicker">What you can check before you hire</p>
                                 <SplitHeading id="evidence" text="Judge us on the paperwork." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
                             </div>
                             <Reveal delay={0.15}>
@@ -222,11 +212,9 @@ export default function Home() {
 
             {/* Coverage */}
             <section aria-labelledby="coverage" className="surface-night grain overflow-hidden">
-                <div aria-hidden className="bg-blueprint absolute inset-0 -z-10" />
                 <div className="container py-24 lg:py-36">
                     <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
                         <div>
-                            <p className="kicker kicker-light">Where we work</p>
                             <SplitHeading id="coverage" text="Four cities, one standard." className="mt-5 text-4xl leading-[1.02] text-paper sm:text-5xl lg:text-6xl" />
                         </div>
                         <Reveal delay={0.15}>
@@ -248,7 +236,6 @@ export default function Home() {
             <section aria-labelledby="faq" className="bg-paper">
                 <div className="container grid gap-12 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:py-36">
                     <div>
-                        <p className="kicker">Questions buyers ask</p>
                         <SplitHeading id="faq" text="Before you book." className="mt-5 text-4xl leading-[1.02] sm:text-5xl lg:text-6xl" />
                     </div>
                     <Stagger>

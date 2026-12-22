@@ -98,7 +98,7 @@ export function ScopeBuilder() {
                     <div className="mt-5 space-y-5">
                         {Object.entries(byArea).map(([area, items]) => (
                             <fieldset key={area}>
-                                <legend className="text-sm font-semibold uppercase tracking-wide text-pine-700">{area}</legend>
+                                <legend className="text-[15px] font-medium text-pine-700">{area}</legend>
                                 <ul className="mt-2 divide-y divide-line border-y border-line">
                                     {items.map((l) => {
                                         const id = l.area + l.task;
