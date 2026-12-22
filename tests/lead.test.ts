@@ -102,8 +102,10 @@ describe('POST /api/lead', () => {
         const res = await post(valid());
         expect(res.status).toBe(200);
         const body = JSON.parse(fetchSpy.mock.calls[0][1].body);
-        expect(body.type).toBe('lead');
         expect(body.payload.message).toContain('Bellevue');
+        expect(body.type).toBe('contact');
+        expect(body.name).toBeTruthy();
+        expect(body.message).toContain('Bellevue');
         expect(body.notify.emailTo).toBeTruthy();
     });
 
